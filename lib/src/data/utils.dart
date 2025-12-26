@@ -24,3 +24,13 @@ extension ListUtils<E> on List<E> {
     }
   }
 }
+
+extension IntersectionUtils<E> on Set<E> {
+  Set<E> intersectionAll(Iterable<Set<E>> others) {
+    var result = this;
+    for (final other in others) {
+      result = result.intersection(other);
+    }
+    return result;
+  }
+}
