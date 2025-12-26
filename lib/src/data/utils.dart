@@ -1,3 +1,5 @@
+import "dart:io";
+
 /// A JSON object
 typedef Json = Map<String, dynamic>;
 
@@ -25,12 +27,10 @@ extension ListUtils<E> on List<E> {
   }
 }
 
-extension IntersectionUtils<E> on Set<E> {
-  Set<E> intersectionAll(Iterable<Set<E>> others) {
-    var result = this;
-    for (final other in others) {
-      result = result.intersection(other);
-    }
-    return result;
-  }
+extension FileUtils on File {
+  String get extension => uri.pathSegments.last.split(".").last;
+}
+
+extension DirUtils on Directory {
+  String operator /(String other) => "$path/$other";
 }

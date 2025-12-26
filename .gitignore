@@ -1,3 +1,6 @@
+# Manually added
+*.sql
+
 # Miscellaneous
 *.class
 *.log

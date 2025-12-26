@@ -1,11 +1,11 @@
 import "package:drift/drift.dart";
-import "package:uuid/uuid.dart";
 
-extension type MediaID(String id) {
-  MediaID.unique() : id = const Uuid().v4();
-}
+extension type const MediaID(int id) implements int { }
+extension type const Filename(String filename) { }
 
 class MediaFiles extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get filePath => text()();
+  IntColumn get id => integer().autoIncrement()
+    .map(TypeConverter.extensionType<MediaID, int>())();
+  TextColumn get filePath => text()
+    .map(TypeConverter.extensionType<Filename, String>())();
 }

@@ -1,19 +1,21 @@
 import "package:drift/drift.dart";
-import "package:uuid/uuid.dart";
 
 import "file.dart";
 
-extension type TagID(String id) {
-  TagID.unique() : id = const Uuid().v4();
-}
+extension type const TagID(int id) implements int { }
 
 class Tags extends Table {
-  IntColumn get id => integer().autoIncrement()();
+  IntColumn get id => integer()
+    .autoIncrement()
+    .map(TypeConverter.extensionType<TagID, int>())();
+
   TextColumn get name => text()();
 }
 
 class TaggedItems extends Table {
-  IntColumn get mediaID => integer().references(MediaFiles, #id)();
-  IntColumn get tagID => integer().references(Tags, #id)();
+  IntColumn get mediaID => integer().references(MediaFiles, #id)
+    .map(TypeConverter.extensionType<MediaID, int>())();
 
+  IntColumn get tagID => integer().references(Tags, #id)
+    .map(TypeConverter.extensionType<TagID, int>())();
 }

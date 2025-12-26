@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/foundation.dart";
 
 /// A model to load and manage state needed by any piece of UI.
@@ -7,7 +9,7 @@ import "package:flutter/foundation.dart";
 abstract class ViewModel with ChangeNotifier {
   /// Calls [init] right away but does not await it.
   ViewModel() {
-    init();
+    unawaited(init());
   }
 
 	/// Override this method to initializes any data needed by the model.

@@ -9,21 +9,20 @@ class $MediaFilesTable extends MediaFiles
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $MediaFilesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
-  static const VerificationMeta _filePathMeta =
-      const VerificationMeta('filePath');
+  late final GeneratedColumnWithTypeConverter<MediaID, int> id =
+      GeneratedColumn<int>('id', aliasedName, false,
+              hasAutoIncrement: true,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultConstraints: GeneratedColumn.constraintIsAlways(
+                  'PRIMARY KEY AUTOINCREMENT'))
+          .withConverter<MediaID>($MediaFilesTable.$converterid);
   @override
-  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
-      'file_path', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+  late final GeneratedColumnWithTypeConverter<Filename, String> filePath =
+      GeneratedColumn<String>('file_path', aliasedName, false,
+              type: DriftSqlType.string, requiredDuringInsert: true)
+          .withConverter<Filename>($MediaFilesTable.$converterfilePath);
   @override
   List<GeneratedColumn> get $columns => [id, filePath];
   @override
@@ -32,32 +31,16 @@ class $MediaFilesTable extends MediaFiles
   String get actualTableName => $name;
   static const String $name = 'media_files';
   @override
-  VerificationContext validateIntegrity(Insertable<MediaFile> instance,
-      {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
-    if (data.containsKey('file_path')) {
-      context.handle(_filePathMeta,
-          filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta));
-    } else if (isInserting) {
-      context.missing(_filePathMeta);
-    }
-    return context;
-  }
-
-  @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   MediaFile map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MediaFile(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
-      filePath: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}file_path'])!,
+      id: $MediaFilesTable.$converterid.fromSql(attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!),
+      filePath: $MediaFilesTable.$converterfilePath.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}file_path'])!),
     );
   }
 
@@ -65,17 +48,27 @@ class $MediaFilesTable extends MediaFiles
   $MediaFilesTable createAlias(String alias) {
     return $MediaFilesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<MediaID, int, int> $converterid =
+      TypeConverter.extensionType<MediaID, int>();
+  static JsonTypeConverter2<Filename, String, String> $converterfilePath =
+      TypeConverter.extensionType<Filename, String>();
 }
 
 class MediaFile extends DataClass implements Insertable<MediaFile> {
-  final int id;
-  final String filePath;
+  final MediaID id;
+  final Filename filePath;
   const MediaFile({required this.id, required this.filePath});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['file_path'] = Variable<String>(filePath);
+    {
+      map['id'] = Variable<int>($MediaFilesTable.$converterid.toSql(id));
+    }
+    {
+      map['file_path'] =
+          Variable<String>($MediaFilesTable.$converterfilePath.toSql(filePath));
+    }
     return map;
   }
 
@@ -90,20 +83,23 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MediaFile(
-      id: serializer.fromJson<int>(json['id']),
-      filePath: serializer.fromJson<String>(json['filePath']),
+      id: $MediaFilesTable.$converterid
+          .fromJson(serializer.fromJson<int>(json['id'])),
+      filePath: $MediaFilesTable.$converterfilePath
+          .fromJson(serializer.fromJson<String>(json['filePath'])),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'filePath': serializer.toJson<String>(filePath),
+      'id': serializer.toJson<int>($MediaFilesTable.$converterid.toJson(id)),
+      'filePath': serializer
+          .toJson<String>($MediaFilesTable.$converterfilePath.toJson(filePath)),
     };
   }
 
-  MediaFile copyWith({int? id, String? filePath}) => MediaFile(
+  MediaFile copyWith({MediaID? id, Filename? filePath}) => MediaFile(
         id: id ?? this.id,
         filePath: filePath ?? this.filePath,
       );
@@ -134,15 +130,15 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
 }
 
 class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
-  final Value<int> id;
-  final Value<String> filePath;
+  final Value<MediaID> id;
+  final Value<Filename> filePath;
   const MediaFilesCompanion({
     this.id = const Value.absent(),
     this.filePath = const Value.absent(),
   });
   MediaFilesCompanion.insert({
     this.id = const Value.absent(),
-    required String filePath,
+    required Filename filePath,
   }) : filePath = Value(filePath);
   static Insertable<MediaFile> custom({
     Expression<int>? id,
@@ -154,7 +150,8 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     });
   }
 
-  MediaFilesCompanion copyWith({Value<int>? id, Value<String>? filePath}) {
+  MediaFilesCompanion copyWith(
+      {Value<MediaID>? id, Value<Filename>? filePath}) {
     return MediaFilesCompanion(
       id: id ?? this.id,
       filePath: filePath ?? this.filePath,
@@ -165,10 +162,11 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<int>($MediaFilesTable.$converterid.toSql(id.value));
     }
     if (filePath.present) {
-      map['file_path'] = Variable<String>(filePath.value);
+      map['file_path'] = Variable<String>(
+          $MediaFilesTable.$converterfilePath.toSql(filePath.value));
     }
     return map;
   }
@@ -188,15 +186,15 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $TagsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
-      'id', aliasedName, false,
-      hasAutoIncrement: true,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  late final GeneratedColumnWithTypeConverter<TagID, int> id = GeneratedColumn<
+              int>('id', aliasedName, false,
+          hasAutoIncrement: true,
+          type: DriftSqlType.int,
+          requiredDuringInsert: false,
+          defaultConstraints:
+              GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'))
+      .withConverter<TagID>($TagsTable.$converterid);
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -214,9 +212,6 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    }
     if (data.containsKey('name')) {
       context.handle(
           _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
@@ -232,8 +227,8 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   Tag map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Tag(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      id: $TagsTable.$converterid.fromSql(attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!),
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
     );
@@ -243,16 +238,21 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   $TagsTable createAlias(String alias) {
     return $TagsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<TagID, int, int> $converterid =
+      TypeConverter.extensionType<TagID, int>();
 }
 
 class Tag extends DataClass implements Insertable<Tag> {
-  final int id;
+  final TagID id;
   final String name;
   const Tag({required this.id, required this.name});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    {
+      map['id'] = Variable<int>($TagsTable.$converterid.toSql(id));
+    }
     map['name'] = Variable<String>(name);
     return map;
   }
@@ -268,7 +268,8 @@ class Tag extends DataClass implements Insertable<Tag> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Tag(
-      id: serializer.fromJson<int>(json['id']),
+      id: $TagsTable.$converterid
+          .fromJson(serializer.fromJson<int>(json['id'])),
       name: serializer.fromJson<String>(json['name']),
     );
   }
@@ -276,12 +277,12 @@ class Tag extends DataClass implements Insertable<Tag> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<int>($TagsTable.$converterid.toJson(id)),
       'name': serializer.toJson<String>(name),
     };
   }
 
-  Tag copyWith({int? id, String? name}) => Tag(
+  Tag copyWith({TagID? id, String? name}) => Tag(
         id: id ?? this.id,
         name: name ?? this.name,
       );
@@ -310,7 +311,7 @@ class Tag extends DataClass implements Insertable<Tag> {
 }
 
 class TagsCompanion extends UpdateCompanion<Tag> {
-  final Value<int> id;
+  final Value<TagID> id;
   final Value<String> name;
   const TagsCompanion({
     this.id = const Value.absent(),
@@ -330,7 +331,7 @@ class TagsCompanion extends UpdateCompanion<Tag> {
     });
   }
 
-  TagsCompanion copyWith({Value<int>? id, Value<String>? name}) {
+  TagsCompanion copyWith({Value<TagID>? id, Value<String>? name}) {
     return TagsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -341,7 +342,7 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<int>($TagsTable.$converterid.toSql(id.value));
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -365,23 +366,22 @@ class $TaggedItemsTable extends TaggedItems
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $TaggedItemsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _mediaIDMeta =
-      const VerificationMeta('mediaID');
   @override
-  late final GeneratedColumn<int> mediaID = GeneratedColumn<int>(
-      'media_i_d', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES media_files (id)'));
-  static const VerificationMeta _tagIDMeta = const VerificationMeta('tagID');
+  late final GeneratedColumnWithTypeConverter<MediaID, int> mediaID =
+      GeneratedColumn<int>('media_i_d', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: true,
+              defaultConstraints: GeneratedColumn.constraintIsAlways(
+                  'REFERENCES media_files (id)'))
+          .withConverter<MediaID>($TaggedItemsTable.$convertermediaID);
   @override
-  late final GeneratedColumn<int> tagID = GeneratedColumn<int>(
-      'tag_i_d', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES tags (id)'));
+  late final GeneratedColumnWithTypeConverter<TagID, int> tagID =
+      GeneratedColumn<int>('tag_i_d', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: true,
+              defaultConstraints:
+                  GeneratedColumn.constraintIsAlways('REFERENCES tags (id)'))
+          .withConverter<TagID>($TaggedItemsTable.$convertertagID);
   @override
   List<GeneratedColumn> get $columns => [mediaID, tagID];
   @override
@@ -390,35 +390,17 @@ class $TaggedItemsTable extends TaggedItems
   String get actualTableName => $name;
   static const String $name = 'tagged_items';
   @override
-  VerificationContext validateIntegrity(Insertable<TaggedItem> instance,
-      {bool isInserting = false}) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('media_i_d')) {
-      context.handle(_mediaIDMeta,
-          mediaID.isAcceptableOrUnknown(data['media_i_d']!, _mediaIDMeta));
-    } else if (isInserting) {
-      context.missing(_mediaIDMeta);
-    }
-    if (data.containsKey('tag_i_d')) {
-      context.handle(_tagIDMeta,
-          tagID.isAcceptableOrUnknown(data['tag_i_d']!, _tagIDMeta));
-    } else if (isInserting) {
-      context.missing(_tagIDMeta);
-    }
-    return context;
-  }
-
-  @override
   Set<GeneratedColumn> get $primaryKey => const {};
   @override
   TaggedItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TaggedItem(
-      mediaID: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}media_i_d'])!,
-      tagID: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}tag_i_d'])!,
+      mediaID: $TaggedItemsTable.$convertermediaID.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}media_i_d'])!),
+      tagID: $TaggedItemsTable.$convertertagID.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}tag_i_d'])!),
     );
   }
 
@@ -426,17 +408,28 @@ class $TaggedItemsTable extends TaggedItems
   $TaggedItemsTable createAlias(String alias) {
     return $TaggedItemsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<MediaID, int, int> $convertermediaID =
+      TypeConverter.extensionType<MediaID, int>();
+  static JsonTypeConverter2<TagID, int, int> $convertertagID =
+      TypeConverter.extensionType<TagID, int>();
 }
 
 class TaggedItem extends DataClass implements Insertable<TaggedItem> {
-  final int mediaID;
-  final int tagID;
+  final MediaID mediaID;
+  final TagID tagID;
   const TaggedItem({required this.mediaID, required this.tagID});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['media_i_d'] = Variable<int>(mediaID);
-    map['tag_i_d'] = Variable<int>(tagID);
+    {
+      map['media_i_d'] =
+          Variable<int>($TaggedItemsTable.$convertermediaID.toSql(mediaID));
+    }
+    {
+      map['tag_i_d'] =
+          Variable<int>($TaggedItemsTable.$convertertagID.toSql(tagID));
+    }
     return map;
   }
 
@@ -451,20 +444,24 @@ class TaggedItem extends DataClass implements Insertable<TaggedItem> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TaggedItem(
-      mediaID: serializer.fromJson<int>(json['mediaID']),
-      tagID: serializer.fromJson<int>(json['tagID']),
+      mediaID: $TaggedItemsTable.$convertermediaID
+          .fromJson(serializer.fromJson<int>(json['mediaID'])),
+      tagID: $TaggedItemsTable.$convertertagID
+          .fromJson(serializer.fromJson<int>(json['tagID'])),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'mediaID': serializer.toJson<int>(mediaID),
-      'tagID': serializer.toJson<int>(tagID),
+      'mediaID': serializer
+          .toJson<int>($TaggedItemsTable.$convertermediaID.toJson(mediaID)),
+      'tagID': serializer
+          .toJson<int>($TaggedItemsTable.$convertertagID.toJson(tagID)),
     };
   }
 
-  TaggedItem copyWith({int? mediaID, int? tagID}) => TaggedItem(
+  TaggedItem copyWith({MediaID? mediaID, TagID? tagID}) => TaggedItem(
         mediaID: mediaID ?? this.mediaID,
         tagID: tagID ?? this.tagID,
       );
@@ -495,8 +492,8 @@ class TaggedItem extends DataClass implements Insertable<TaggedItem> {
 }
 
 class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
-  final Value<int> mediaID;
-  final Value<int> tagID;
+  final Value<MediaID> mediaID;
+  final Value<TagID> tagID;
   final Value<int> rowid;
   const TaggedItemsCompanion({
     this.mediaID = const Value.absent(),
@@ -504,8 +501,8 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
     this.rowid = const Value.absent(),
   });
   TaggedItemsCompanion.insert({
-    required int mediaID,
-    required int tagID,
+    required MediaID mediaID,
+    required TagID tagID,
     this.rowid = const Value.absent(),
   })  : mediaID = Value(mediaID),
         tagID = Value(tagID);
@@ -522,7 +519,7 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
   }
 
   TaggedItemsCompanion copyWith(
-      {Value<int>? mediaID, Value<int>? tagID, Value<int>? rowid}) {
+      {Value<MediaID>? mediaID, Value<TagID>? tagID, Value<int>? rowid}) {
     return TaggedItemsCompanion(
       mediaID: mediaID ?? this.mediaID,
       tagID: tagID ?? this.tagID,
@@ -534,10 +531,12 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (mediaID.present) {
-      map['media_i_d'] = Variable<int>(mediaID.value);
+      map['media_i_d'] = Variable<int>(
+          $TaggedItemsTable.$convertermediaID.toSql(mediaID.value));
     }
     if (tagID.present) {
-      map['tag_i_d'] = Variable<int>(tagID.value);
+      map['tag_i_d'] =
+          Variable<int>($TaggedItemsTable.$convertertagID.toSql(tagID.value));
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -571,12 +570,12 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
 }
 
 typedef $$MediaFilesTableCreateCompanionBuilder = MediaFilesCompanion Function({
-  Value<int> id,
-  required String filePath,
+  Value<MediaID> id,
+  required Filename filePath,
 });
 typedef $$MediaFilesTableUpdateCompanionBuilder = MediaFilesCompanion Function({
-  Value<int> id,
-  Value<String> filePath,
+  Value<MediaID> id,
+  Value<Filename> filePath,
 });
 
 final class $$MediaFilesTableReferences
@@ -608,11 +607,15 @@ class $$MediaFilesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnWithTypeConverterFilters<MediaID, MediaID, int> get id =>
+      $composableBuilder(
+          column: $table.id,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnFilters<String> get filePath => $composableBuilder(
-      column: $table.filePath, builder: (column) => ColumnFilters(column));
+  ColumnWithTypeConverterFilters<Filename, Filename, String> get filePath =>
+      $composableBuilder(
+          column: $table.filePath,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
   Expression<bool> taggedItemsRefs(
       Expression<bool> Function($$TaggedItemsTableFilterComposer f) f) {
@@ -661,10 +664,10 @@ class $$MediaFilesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumnWithTypeConverter<MediaID, int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get filePath =>
+  GeneratedColumnWithTypeConverter<Filename, String> get filePath =>
       $composableBuilder(column: $table.filePath, builder: (column) => column);
 
   Expression<T> taggedItemsRefs<T extends Object>(
@@ -712,16 +715,16 @@ class $$MediaFilesTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$MediaFilesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            Value<String> filePath = const Value.absent(),
+            Value<MediaID> id = const Value.absent(),
+            Value<Filename> filePath = const Value.absent(),
           }) =>
               MediaFilesCompanion(
             id: id,
             filePath: filePath,
           ),
           createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
-            required String filePath,
+            Value<MediaID> id = const Value.absent(),
+            required Filename filePath,
           }) =>
               MediaFilesCompanion.insert(
             id: id,
@@ -773,11 +776,11 @@ typedef $$MediaFilesTableProcessedTableManager = ProcessedTableManager<
     MediaFile,
     PrefetchHooks Function({bool taggedItemsRefs})>;
 typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
-  Value<int> id,
+  Value<TagID> id,
   required String name,
 });
 typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
-  Value<int> id,
+  Value<TagID> id,
   Value<String> name,
 });
 
@@ -809,8 +812,10 @@ class $$TagsTableFilterComposer extends Composer<_$AlbumDatabase, $TagsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnWithTypeConverterFilters<TagID, TagID, int> get id =>
+      $composableBuilder(
+          column: $table.id,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
 
   ColumnFilters<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnFilters(column));
@@ -862,7 +867,7 @@ class $$TagsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumnWithTypeConverter<TagID, int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
@@ -913,7 +918,7 @@ class $$TagsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$TagsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
-            Value<int> id = const Value.absent(),
+            Value<TagID> id = const Value.absent(),
             Value<String> name = const Value.absent(),
           }) =>
               TagsCompanion(
@@ -921,7 +926,7 @@ class $$TagsTableTableManager extends RootTableManager<
             name: name,
           ),
           createCompanionCallback: ({
-            Value<int> id = const Value.absent(),
+            Value<TagID> id = const Value.absent(),
             required String name,
           }) =>
               TagsCompanion.insert(
@@ -972,14 +977,14 @@ typedef $$TagsTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function({bool taggedItemsRefs})>;
 typedef $$TaggedItemsTableCreateCompanionBuilder = TaggedItemsCompanion
     Function({
-  required int mediaID,
-  required int tagID,
+  required MediaID mediaID,
+  required TagID tagID,
   Value<int> rowid,
 });
 typedef $$TaggedItemsTableUpdateCompanionBuilder = TaggedItemsCompanion
     Function({
-  Value<int> mediaID,
-  Value<int> tagID,
+  Value<MediaID> mediaID,
+  Value<TagID> tagID,
   Value<int> rowid,
 });
 
@@ -1190,8 +1195,8 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$TaggedItemsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
-            Value<int> mediaID = const Value.absent(),
-            Value<int> tagID = const Value.absent(),
+            Value<MediaID> mediaID = const Value.absent(),
+            Value<TagID> tagID = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TaggedItemsCompanion(
@@ -1200,8 +1205,8 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
             rowid: rowid,
           ),
           createCompanionCallback: ({
-            required int mediaID,
-            required int tagID,
+            required MediaID mediaID,
+            required TagID tagID,
             Value<int> rowid = const Value.absent(),
           }) =>
               TaggedItemsCompanion.insert(

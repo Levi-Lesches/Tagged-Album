@@ -3,9 +3,6 @@ import "package:drift/drift.dart";
 
 import "database.dart";
 
-extension type TagID(int id) implements int { }
-extension type MediaID(int id) implements int { }
-
 extension DatabaseUtils on AlbumDatabase {
   Future<void> addMedia(MediaFile file) =>
     into(mediaFiles).insert(file);
@@ -24,24 +21,20 @@ extension DatabaseUtils on AlbumDatabase {
     await query.go();
   }
 
-  Future<List<MediaFile>> getImagesWithTag(TagID tagID) async {
+  Future<Iterable<MediaFile>> getMediaWithTags(Set<TagID> tags) async {
+    if (tags.isEmpty) throw ArgumentError("Cannot filter by an empty set");
+    final numTags = taggedItems.tagID.count();
     final query = select(taggedItems)
-      ..where((item) => item.tagID.equals(tagID));
+      ..where((item) => item.tagID.isIn(tags));
     final query2 = query.join([
       innerJoin(mediaFiles, mediaFiles.id.equalsExp(taggedItems.mediaID)),
     ]);
+    query2.addColumns([numTags]);
+    query2.groupBy([mediaFiles.id]);
     return [
       for (final item in await query2.get())
-        item.readTable(mediaFiles),
+        if (item.read(numTags) == tags.length)
+          item.readTable(mediaFiles),
     ];
-  }
-
-  Future<Iterable<MediaFile>> getImagesWithTags(List<TagID> tags) async {
-    if (tags.isEmpty) throw ArgumentError("Tags cannot be empty");
-    final allQueries = [
-      for (final tag in tags)
-        (await getImagesWithTag(tag)).toSet(),
-    ];
-    return allQueries.first.intersectionAll(allQueries.sublist(1));
   }
 }
