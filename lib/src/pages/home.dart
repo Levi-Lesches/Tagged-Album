@@ -1,0 +1,23 @@
+import "package:flutter/material.dart";
+
+import "package:album/view_models.dart";
+import "package:album/widgets.dart";
+
+class HomePage extends ReactiveWidget<HomeModel> {
+  @override
+  HomeModel createModel() => HomeModel();
+
+  @override
+  Widget build(BuildContext context, HomeModel model) => Scaffold(
+    appBar: AppBar(title: const Text("Albums")),
+    body: ListView(
+      children: [
+        for (final album in model.albums)
+          ListTile(
+            title: Text(album.name),
+            onTap: () => model.openAlbum(album),
+          ),
+      ],
+    ),
+  );
+}

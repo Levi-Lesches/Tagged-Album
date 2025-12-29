@@ -2,6 +2,7 @@ import "";
 
 export "src/models/model.dart";
 export "src/models/tags.dart";
+export "src/models/albums.dart";
 
 /// A [DataModel] to manage all other data models.
 class Models extends DataModel {
@@ -9,9 +10,10 @@ class Models extends DataModel {
 	Models._();
 
   // List your models here
+  final albums = AlbumsModel();
 
 	/// A list of all models to manage.
-	List<DataModel> get models => [];
+	List<DataModel> get models => [albums];
 
 	@override
 	Future<void> init() async {
