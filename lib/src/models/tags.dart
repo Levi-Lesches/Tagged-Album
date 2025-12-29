@@ -1,0 +1,30 @@
+import "package:album/models.dart";
+import "package:album/services.dart";
+import "package:drift/drift.dart";
+
+class TagsModel extends DataModel {
+  Set<Tag> tags = {};
+
+  @override
+  Future<void> init() async {
+    tags = (await services.database.getTags()).toSet();
+    notifyListeners();
+  }
+
+  Future<void> createTag(String name) async {
+    final tag = await services.database.createTag(name);
+    tags.add(tag);
+    notifyListeners();
+  }
+
+  Future<void> deleteTag(Tag tag) async {
+    await services.database.tags.deleteOne(tag);
+    tags.remove(tag);
+    notifyListeners();
+  }
+
+  Future<void> updateTag(Tag tag) async {
+    await services.database.tags.replaceOne(tag);
+    notifyListeners();
+  }
+}

@@ -29,11 +29,11 @@ void main() => test("Tag matching", () async {
   if (file.existsSync()) await File("test_db.sql").delete();
   final db = AlbumDatabase("test_db.sql");
   for (final image in [image1, image2, image3]) {
-    await db.addMedia(image);
+    await db.addMedia(image.filePath);
   }
 
   for (final tag in [tag1, tag2]) {
-    await db.createTag(tag);
+    await db.createTag(tag.name);
   }
 
   for (final relation in relations) {

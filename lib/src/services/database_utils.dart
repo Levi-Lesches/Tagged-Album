@@ -4,11 +4,11 @@ import "package:drift/drift.dart";
 import "database.dart";
 
 extension DatabaseUtils on AlbumDatabase {
-  Future<void> addMedia(MediaFile file) =>
-    into(mediaFiles).insert(file);
+  Future<MediaFile> addMedia(Filename filename) =>
+    into(mediaFiles).insertReturning(MediaFilesCompanion.insert(filePath: filename));
 
-  Future<void> createTag(Tag tag) =>
-    into(tags).insert(tag);
+  Future<Tag> createTag(String name) =>
+    into(tags).insertReturning(TagsCompanion.insert(name: name));
 
   Future<void> addTagToMedia(TagID tagID, MediaID mediaID) async {
     final item = TaggedItem(mediaID: mediaID, tagID: tagID);
@@ -37,4 +37,9 @@ extension DatabaseUtils on AlbumDatabase {
           item.readTable(mediaFiles),
     ];
   }
+
+  Future<List<Tag>> getTags() => select(tags).get();
+
+  Future<List<MediaFile>> getMedia({required int limit}) =>
+    (select(mediaFiles)..limit(limit)).get();
 }
