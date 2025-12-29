@@ -17,6 +17,16 @@ class HomePage extends ReactiveWidget<HomeModel> {
             title: Text(album.name),
             onTap: () => model.openAlbum(album),
           ),
+        if (model.editor.isEditing)
+          CreateTextField(
+            editor: model.editor,
+            hint: "New Album",
+          )
+        else
+          ListTile(
+            title: const Text("New Album..."),
+            onTap: model.editor.startEditing,
+          ),
       ],
     ),
   );

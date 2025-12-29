@@ -22,8 +22,8 @@ final router = GoRouter(
       builder: (_, __) => HomePage(),
     ),
     GoRoute(
-      path: Routes.home,
-      name: Routes.home,
+      path: Routes.album,
+      name: Routes.album,
       builder: (_, state) => AlbumPage(state.extra! as Album),
       redirect: (_, state) => state.extra is Album ? null : Routes.home,
     ),
