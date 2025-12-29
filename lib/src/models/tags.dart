@@ -1,5 +1,6 @@
 import "package:album/models.dart";
 import "package:album/services.dart";
+import "package:collection/collection.dart";
 import "package:drift/drift.dart";
 
 class TagsModel extends DataModel {
@@ -14,10 +15,11 @@ class TagsModel extends DataModel {
     notifyListeners();
   }
 
-  Future<void> createTag(String name) async {
+  Future<Tag> createTag(String name) async {
     final tag = await services.database.createTag(album, name);
     tags.add(tag);
     notifyListeners();
+    return tag;
   }
 
   Future<void> deleteTag(Tag tag) async {
@@ -30,4 +32,6 @@ class TagsModel extends DataModel {
     await services.database.tags.replaceOne(tag);
     notifyListeners();
   }
+
+  Tag? find(String name) => tags.firstWhereOrNull((tag) => tag.name == name);
 }

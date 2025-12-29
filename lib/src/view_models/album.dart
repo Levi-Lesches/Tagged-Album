@@ -5,6 +5,7 @@ import "package:album/models.dart";
 import "package:album/services.dart";
 
 import "package:file_selector/file_selector.dart";
+import "package:flutter/material.dart";
 
 import "view_model.dart";
 
@@ -12,12 +13,18 @@ import "view_model.dart";
 class AlbumModel extends ViewModel {
   final Album album;
   final TagsModel tagsModel;
+  final searchController = SearchController();
 
   AlbumModel(this.album) :
     tagsModel = TagsModel(album);
 
   Set<Tag> get allTags => tagsModel.tags;
-  Set<Tag> query = {};
+  Set<Tag> get query => searchController.text
+    .split(" ")
+    .map(tagsModel.find)
+    .nonNulls
+    .toSet();
+
   List<MediaFile> media = [];
   int limit = 200;
 
@@ -77,6 +84,16 @@ class AlbumModel extends ViewModel {
   Future<void> deleteMedia(int index) async {
     final file = media.removeAt(index);
     await services.database.deleteMedia(file);
+    notifyListeners();
+  }
+
+  Iterable<Tag> get suggestedTags => allTags.difference(query)
+    .where((tag) => tag.name.contains(searchController.text.lastWord));
+
+  void updateSearchTag(Tag tag) {
+    final parts = searchController.text.split(" ");
+    parts[parts.length - 1] = tag.name;
+    searchController.text = "${parts.join(" ")} ";
     notifyListeners();
   }
 }

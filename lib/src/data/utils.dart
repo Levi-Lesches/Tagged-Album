@@ -46,3 +46,7 @@ extension ColumnUtils<T extends Object> on ColumnBuilder<T> {
   // See: https://github.com/simolus3/drift/issues/3730
   // ColumnBuilder<T> extensionType<E>() => map(TypeConverter.extensionType<E, T>());
 }
+
+extension StringUtils on String {
+  String get lastWord => split(" ").last;
+}
