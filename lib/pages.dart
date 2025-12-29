@@ -1,7 +1,7 @@
 import "package:go_router/go_router.dart";
 export "package:go_router/go_router.dart";
 
-import "src/pages/home.dart";
+import "src/pages/album.dart";
 
 /// Contains all the routes for this app.
 class Routes {

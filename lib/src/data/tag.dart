@@ -1,6 +1,5 @@
+import "package:album/data.dart";
 import "package:drift/drift.dart";
-
-import "file.dart";
 
 extension type const TagID(int id) implements int { }
 
@@ -10,12 +9,22 @@ class Tags extends Table {
     .map(TypeConverter.extensionType<TagID, int>())();
 
   TextColumn get name => text()();
+
+  IntColumn get albumID => integer()
+    .references(Albums, #id)
+    .map(TypeConverter.extensionType<AlbumID, int>())();
 }
 
 class TaggedItems extends Table {
-  IntColumn get mediaID => integer().references(MediaFiles, #id)
-    .map(TypeConverter.extensionType<MediaID, int>())();
+  TextColumn get filename => text()
+    .references(MediaFiles, #filename)
+    .map(TypeConverter.extensionType<Filename, String>())();
 
-  IntColumn get tagID => integer().references(Tags, #id)
+  IntColumn get tagID => integer()
+    .references(Tags, #id)
     .map(TypeConverter.extensionType<TagID, int>())();
+
+  IntColumn get albumID => integer()
+    .references(Albums, #id)
+    .map(TypeConverter.extensionType<AlbumID, int>())();
 }

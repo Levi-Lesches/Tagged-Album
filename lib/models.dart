@@ -9,10 +9,9 @@ class Models extends DataModel {
 	Models._();
 
   // List your models here
-  final tags = TagsModel();
 
 	/// A list of all models to manage.
-	List<DataModel> get models => [tags];
+	List<DataModel> get models => [];
 
 	@override
 	Future<void> init() async {

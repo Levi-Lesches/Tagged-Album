@@ -5,7 +5,6 @@ import "src/services/service.dart";
 import "";
 
 export "src/services/database.dart";
-export "src/services/database_utils.dart";
 export "src/services/files.dart";
 
 /// A [Service] that manages all other services used by the app.

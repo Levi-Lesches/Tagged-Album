@@ -1,5 +1,7 @@
 import "dart:io";
 
+import "package:drift/drift.dart";
+
 /// A JSON object
 typedef Json = Map<String, dynamic>;
 
@@ -33,4 +35,14 @@ extension FileUtils on File {
 
 extension DirUtils on Directory {
   String operator /(String other) => "$path/$other";
+}
+
+extension SetUtils<E> on Set<E> {
+  void toggle(E element) => contains(element) ? remove(element) : add(element);
+}
+
+extension ColumnUtils<T extends Object> on ColumnBuilder<T> {
+  // NOTE: This does not work as expected!
+  // See: https://github.com/simolus3/drift/issues/3730
+  // ColumnBuilder<T> extensionType<E>() => map(TypeConverter.extensionType<E, T>());
 }

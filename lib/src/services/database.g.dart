@@ -3,6 +3,185 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $AlbumsTable extends Albums with TableInfo<$AlbumsTable, Album> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlbumsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<AlbumID, int> id =
+      GeneratedColumn<int>('id', aliasedName, false,
+              hasAutoIncrement: true,
+              type: DriftSqlType.int,
+              requiredDuringInsert: false,
+              defaultConstraints: GeneratedColumn.constraintIsAlways(
+                  'PRIMARY KEY AUTOINCREMENT'))
+          .withConverter<AlbumID>($AlbumsTable.$converterid);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+      'name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'albums';
+  @override
+  VerificationContext validateIntegrity(Insertable<Album> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+          _nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Album map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Album(
+      id: $AlbumsTable.$converterid.fromSql(attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!),
+      name: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+    );
+  }
+
+  @override
+  $AlbumsTable createAlias(String alias) {
+    return $AlbumsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<AlbumID, int, int> $converterid =
+      TypeConverter.extensionType<AlbumID, int>();
+}
+
+class Album extends DataClass implements Insertable<Album> {
+  final AlbumID id;
+  final String name;
+  const Album({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['id'] = Variable<int>($AlbumsTable.$converterid.toSql(id));
+    }
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  AlbumsCompanion toCompanion(bool nullToAbsent) {
+    return AlbumsCompanion(
+      id: Value(id),
+      name: Value(name),
+    );
+  }
+
+  factory Album.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Album(
+      id: $AlbumsTable.$converterid
+          .fromJson(serializer.fromJson<int>(json['id'])),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>($AlbumsTable.$converterid.toJson(id)),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  Album copyWith({AlbumID? id, String? name}) => Album(
+        id: id ?? this.id,
+        name: name ?? this.name,
+      );
+  Album copyWithCompanion(AlbumsCompanion data) {
+    return Album(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Album(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Album && other.id == this.id && other.name == this.name);
+}
+
+class AlbumsCompanion extends UpdateCompanion<Album> {
+  final Value<AlbumID> id;
+  final Value<String> name;
+  const AlbumsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  AlbumsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+  }) : name = Value(name);
+  static Insertable<Album> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  AlbumsCompanion copyWith({Value<AlbumID>? id, Value<String>? name}) {
+    return AlbumsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>($AlbumsTable.$converterid.toSql(id.value));
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlbumsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $MediaFilesTable extends MediaFiles
     with TableInfo<$MediaFilesTable, MediaFile> {
   @override
@@ -10,37 +189,59 @@ class $MediaFilesTable extends MediaFiles
   final String? _alias;
   $MediaFilesTable(this.attachedDatabase, [this._alias]);
   @override
-  late final GeneratedColumnWithTypeConverter<MediaID, int> id =
-      GeneratedColumn<int>('id', aliasedName, false,
-              hasAutoIncrement: true,
-              type: DriftSqlType.int,
-              requiredDuringInsert: false,
-              defaultConstraints: GeneratedColumn.constraintIsAlways(
-                  'PRIMARY KEY AUTOINCREMENT'))
-          .withConverter<MediaID>($MediaFilesTable.$converterid);
-  @override
-  late final GeneratedColumnWithTypeConverter<Filename, String> filePath =
-      GeneratedColumn<String>('file_path', aliasedName, false,
+  late final GeneratedColumnWithTypeConverter<Filename, String> filename =
+      GeneratedColumn<String>('filename', aliasedName, false,
               type: DriftSqlType.string, requiredDuringInsert: true)
-          .withConverter<Filename>($MediaFilesTable.$converterfilePath);
+          .withConverter<Filename>($MediaFilesTable.$converterfilename);
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
   @override
-  List<GeneratedColumn> get $columns => [id, filePath];
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      clientDefault: DateTime.now);
+  @override
+  late final GeneratedColumnWithTypeConverter<AlbumID, int> albumID =
+      GeneratedColumn<int>('album_i_d', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: true,
+              defaultConstraints:
+                  GeneratedColumn.constraintIsAlways('REFERENCES albums (id)'))
+          .withConverter<AlbumID>($MediaFilesTable.$converteralbumID);
+  @override
+  List<GeneratedColumn> get $columns => [filename, createdAt, albumID];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'media_files';
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  VerificationContext validateIntegrity(Insertable<MediaFile> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {filename};
   @override
   MediaFile map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MediaFile(
-      id: $MediaFilesTable.$converterid.fromSql(attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}id'])!),
-      filePath: $MediaFilesTable.$converterfilePath.fromSql(attachedDatabase
+      filename: $MediaFilesTable.$converterfilename.fromSql(attachedDatabase
           .typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}file_path'])!),
+          .read(DriftSqlType.string, data['${effectivePrefix}filename'])!),
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      albumID: $MediaFilesTable.$converteralbumID.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}album_i_d'])!),
     );
   }
 
@@ -49,33 +250,38 @@ class $MediaFilesTable extends MediaFiles
     return $MediaFilesTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<MediaID, int, int> $converterid =
-      TypeConverter.extensionType<MediaID, int>();
-  static JsonTypeConverter2<Filename, String, String> $converterfilePath =
+  static JsonTypeConverter2<Filename, String, String> $converterfilename =
       TypeConverter.extensionType<Filename, String>();
+  static JsonTypeConverter2<AlbumID, int, int> $converteralbumID =
+      TypeConverter.extensionType<AlbumID, int>();
 }
 
 class MediaFile extends DataClass implements Insertable<MediaFile> {
-  final MediaID id;
-  final Filename filePath;
-  const MediaFile({required this.id, required this.filePath});
+  final Filename filename;
+  final DateTime createdAt;
+  final AlbumID albumID;
+  const MediaFile(
+      {required this.filename, required this.createdAt, required this.albumID});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     {
-      map['id'] = Variable<int>($MediaFilesTable.$converterid.toSql(id));
+      map['filename'] =
+          Variable<String>($MediaFilesTable.$converterfilename.toSql(filename));
     }
+    map['created_at'] = Variable<DateTime>(createdAt);
     {
-      map['file_path'] =
-          Variable<String>($MediaFilesTable.$converterfilePath.toSql(filePath));
+      map['album_i_d'] =
+          Variable<int>($MediaFilesTable.$converteralbumID.toSql(albumID));
     }
     return map;
   }
 
   MediaFilesCompanion toCompanion(bool nullToAbsent) {
     return MediaFilesCompanion(
-      id: Value(id),
-      filePath: Value(filePath),
+      filename: Value(filename),
+      createdAt: Value(createdAt),
+      albumID: Value(albumID),
     );
   }
 
@@ -83,90 +289,122 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MediaFile(
-      id: $MediaFilesTable.$converterid
-          .fromJson(serializer.fromJson<int>(json['id'])),
-      filePath: $MediaFilesTable.$converterfilePath
-          .fromJson(serializer.fromJson<String>(json['filePath'])),
+      filename: $MediaFilesTable.$converterfilename
+          .fromJson(serializer.fromJson<String>(json['filename'])),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      albumID: $MediaFilesTable.$converteralbumID
+          .fromJson(serializer.fromJson<int>(json['albumID'])),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>($MediaFilesTable.$converterid.toJson(id)),
-      'filePath': serializer
-          .toJson<String>($MediaFilesTable.$converterfilePath.toJson(filePath)),
+      'filename': serializer
+          .toJson<String>($MediaFilesTable.$converterfilename.toJson(filename)),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'albumID': serializer
+          .toJson<int>($MediaFilesTable.$converteralbumID.toJson(albumID)),
     };
   }
 
-  MediaFile copyWith({MediaID? id, Filename? filePath}) => MediaFile(
-        id: id ?? this.id,
-        filePath: filePath ?? this.filePath,
+  MediaFile copyWith(
+          {Filename? filename, DateTime? createdAt, AlbumID? albumID}) =>
+      MediaFile(
+        filename: filename ?? this.filename,
+        createdAt: createdAt ?? this.createdAt,
+        albumID: albumID ?? this.albumID,
       );
   MediaFile copyWithCompanion(MediaFilesCompanion data) {
     return MediaFile(
-      id: data.id.present ? data.id.value : this.id,
-      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      filename: data.filename.present ? data.filename.value : this.filename,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      albumID: data.albumID.present ? data.albumID.value : this.albumID,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('MediaFile(')
-          ..write('id: $id, ')
-          ..write('filePath: $filePath')
+          ..write('filename: $filename, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('albumID: $albumID')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, filePath);
+  int get hashCode => Object.hash(filename, createdAt, albumID);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MediaFile &&
-          other.id == this.id &&
-          other.filePath == this.filePath);
+          other.filename == this.filename &&
+          other.createdAt == this.createdAt &&
+          other.albumID == this.albumID);
 }
 
 class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
-  final Value<MediaID> id;
-  final Value<Filename> filePath;
+  final Value<Filename> filename;
+  final Value<DateTime> createdAt;
+  final Value<AlbumID> albumID;
+  final Value<int> rowid;
   const MediaFilesCompanion({
-    this.id = const Value.absent(),
-    this.filePath = const Value.absent(),
+    this.filename = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.albumID = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
   MediaFilesCompanion.insert({
-    this.id = const Value.absent(),
-    required Filename filePath,
-  }) : filePath = Value(filePath);
+    required Filename filename,
+    this.createdAt = const Value.absent(),
+    required AlbumID albumID,
+    this.rowid = const Value.absent(),
+  })  : filename = Value(filename),
+        albumID = Value(albumID);
   static Insertable<MediaFile> custom({
-    Expression<int>? id,
-    Expression<String>? filePath,
+    Expression<String>? filename,
+    Expression<DateTime>? createdAt,
+    Expression<int>? albumID,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (filePath != null) 'file_path': filePath,
+      if (filename != null) 'filename': filename,
+      if (createdAt != null) 'created_at': createdAt,
+      if (albumID != null) 'album_i_d': albumID,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
   MediaFilesCompanion copyWith(
-      {Value<MediaID>? id, Value<Filename>? filePath}) {
+      {Value<Filename>? filename,
+      Value<DateTime>? createdAt,
+      Value<AlbumID>? albumID,
+      Value<int>? rowid}) {
     return MediaFilesCompanion(
-      id: id ?? this.id,
-      filePath: filePath ?? this.filePath,
+      filename: filename ?? this.filename,
+      createdAt: createdAt ?? this.createdAt,
+      albumID: albumID ?? this.albumID,
+      rowid: rowid ?? this.rowid,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<int>($MediaFilesTable.$converterid.toSql(id.value));
+    if (filename.present) {
+      map['filename'] = Variable<String>(
+          $MediaFilesTable.$converterfilename.toSql(filename.value));
     }
-    if (filePath.present) {
-      map['file_path'] = Variable<String>(
-          $MediaFilesTable.$converterfilePath.toSql(filePath.value));
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (albumID.present) {
+      map['album_i_d'] = Variable<int>(
+          $MediaFilesTable.$converteralbumID.toSql(albumID.value));
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
     }
     return map;
   }
@@ -174,8 +412,10 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
   @override
   String toString() {
     return (StringBuffer('MediaFilesCompanion(')
-          ..write('id: $id, ')
-          ..write('filePath: $filePath')
+          ..write('filename: $filename, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('albumID: $albumID, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -201,7 +441,15 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
       'name', aliasedName, false,
       type: DriftSqlType.string, requiredDuringInsert: true);
   @override
-  List<GeneratedColumn> get $columns => [id, name];
+  late final GeneratedColumnWithTypeConverter<AlbumID, int> albumID =
+      GeneratedColumn<int>('album_i_d', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: true,
+              defaultConstraints:
+                  GeneratedColumn.constraintIsAlways('REFERENCES albums (id)'))
+          .withConverter<AlbumID>($TagsTable.$converteralbumID);
+  @override
+  List<GeneratedColumn> get $columns => [id, name, albumID];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -231,6 +479,8 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
           .read(DriftSqlType.int, data['${effectivePrefix}id'])!),
       name: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      albumID: $TagsTable.$converteralbumID.fromSql(attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}album_i_d'])!),
     );
   }
 
@@ -241,12 +491,15 @@ class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
 
   static JsonTypeConverter2<TagID, int, int> $converterid =
       TypeConverter.extensionType<TagID, int>();
+  static JsonTypeConverter2<AlbumID, int, int> $converteralbumID =
+      TypeConverter.extensionType<AlbumID, int>();
 }
 
 class Tag extends DataClass implements Insertable<Tag> {
   final TagID id;
   final String name;
-  const Tag({required this.id, required this.name});
+  final AlbumID albumID;
+  const Tag({required this.id, required this.name, required this.albumID});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -254,6 +507,10 @@ class Tag extends DataClass implements Insertable<Tag> {
       map['id'] = Variable<int>($TagsTable.$converterid.toSql(id));
     }
     map['name'] = Variable<String>(name);
+    {
+      map['album_i_d'] =
+          Variable<int>($TagsTable.$converteralbumID.toSql(albumID));
+    }
     return map;
   }
 
@@ -261,6 +518,7 @@ class Tag extends DataClass implements Insertable<Tag> {
     return TagsCompanion(
       id: Value(id),
       name: Value(name),
+      albumID: Value(albumID),
     );
   }
 
@@ -271,6 +529,8 @@ class Tag extends DataClass implements Insertable<Tag> {
       id: $TagsTable.$converterid
           .fromJson(serializer.fromJson<int>(json['id'])),
       name: serializer.fromJson<String>(json['name']),
+      albumID: $TagsTable.$converteralbumID
+          .fromJson(serializer.fromJson<int>(json['albumID'])),
     );
   }
   @override
@@ -279,17 +539,21 @@ class Tag extends DataClass implements Insertable<Tag> {
     return <String, dynamic>{
       'id': serializer.toJson<int>($TagsTable.$converterid.toJson(id)),
       'name': serializer.toJson<String>(name),
+      'albumID':
+          serializer.toJson<int>($TagsTable.$converteralbumID.toJson(albumID)),
     };
   }
 
-  Tag copyWith({TagID? id, String? name}) => Tag(
+  Tag copyWith({TagID? id, String? name, AlbumID? albumID}) => Tag(
         id: id ?? this.id,
         name: name ?? this.name,
+        albumID: albumID ?? this.albumID,
       );
   Tag copyWithCompanion(TagsCompanion data) {
     return Tag(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      albumID: data.albumID.present ? data.albumID.value : this.albumID,
     );
   }
 
@@ -297,44 +561,56 @@ class Tag extends DataClass implements Insertable<Tag> {
   String toString() {
     return (StringBuffer('Tag(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('albumID: $albumID')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name);
+  int get hashCode => Object.hash(id, name, albumID);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Tag && other.id == this.id && other.name == this.name);
+      (other is Tag &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.albumID == this.albumID);
 }
 
 class TagsCompanion extends UpdateCompanion<Tag> {
   final Value<TagID> id;
   final Value<String> name;
+  final Value<AlbumID> albumID;
   const TagsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.albumID = const Value.absent(),
   });
   TagsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
-  }) : name = Value(name);
+    required AlbumID albumID,
+  })  : name = Value(name),
+        albumID = Value(albumID);
   static Insertable<Tag> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<int>? albumID,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (albumID != null) 'album_i_d': albumID,
     });
   }
 
-  TagsCompanion copyWith({Value<TagID>? id, Value<String>? name}) {
+  TagsCompanion copyWith(
+      {Value<TagID>? id, Value<String>? name, Value<AlbumID>? albumID}) {
     return TagsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      albumID: albumID ?? this.albumID,
     );
   }
 
@@ -347,6 +623,10 @@ class TagsCompanion extends UpdateCompanion<Tag> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
+    if (albumID.present) {
+      map['album_i_d'] =
+          Variable<int>($TagsTable.$converteralbumID.toSql(albumID.value));
+    }
     return map;
   }
 
@@ -354,7 +634,8 @@ class TagsCompanion extends UpdateCompanion<Tag> {
   String toString() {
     return (StringBuffer('TagsCompanion(')
           ..write('id: $id, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('albumID: $albumID')
           ..write(')'))
         .toString();
   }
@@ -367,13 +648,13 @@ class $TaggedItemsTable extends TaggedItems
   final String? _alias;
   $TaggedItemsTable(this.attachedDatabase, [this._alias]);
   @override
-  late final GeneratedColumnWithTypeConverter<MediaID, int> mediaID =
-      GeneratedColumn<int>('media_i_d', aliasedName, false,
-              type: DriftSqlType.int,
+  late final GeneratedColumnWithTypeConverter<Filename, String> filename =
+      GeneratedColumn<String>('filename', aliasedName, false,
+              type: DriftSqlType.string,
               requiredDuringInsert: true,
               defaultConstraints: GeneratedColumn.constraintIsAlways(
-                  'REFERENCES media_files (id)'))
-          .withConverter<MediaID>($TaggedItemsTable.$convertermediaID);
+                  'REFERENCES media_files (filename)'))
+          .withConverter<Filename>($TaggedItemsTable.$converterfilename);
   @override
   late final GeneratedColumnWithTypeConverter<TagID, int> tagID =
       GeneratedColumn<int>('tag_i_d', aliasedName, false,
@@ -383,7 +664,15 @@ class $TaggedItemsTable extends TaggedItems
                   GeneratedColumn.constraintIsAlways('REFERENCES tags (id)'))
           .withConverter<TagID>($TaggedItemsTable.$convertertagID);
   @override
-  List<GeneratedColumn> get $columns => [mediaID, tagID];
+  late final GeneratedColumnWithTypeConverter<AlbumID, int> albumID =
+      GeneratedColumn<int>('album_i_d', aliasedName, false,
+              type: DriftSqlType.int,
+              requiredDuringInsert: true,
+              defaultConstraints:
+                  GeneratedColumn.constraintIsAlways('REFERENCES albums (id)'))
+          .withConverter<AlbumID>($TaggedItemsTable.$converteralbumID);
+  @override
+  List<GeneratedColumn> get $columns => [filename, tagID, albumID];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -395,12 +684,15 @@ class $TaggedItemsTable extends TaggedItems
   TaggedItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TaggedItem(
-      mediaID: $TaggedItemsTable.$convertermediaID.fromSql(attachedDatabase
+      filename: $TaggedItemsTable.$converterfilename.fromSql(attachedDatabase
           .typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}media_i_d'])!),
+          .read(DriftSqlType.string, data['${effectivePrefix}filename'])!),
       tagID: $TaggedItemsTable.$convertertagID.fromSql(attachedDatabase
           .typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}tag_i_d'])!),
+      albumID: $TaggedItemsTable.$converteralbumID.fromSql(attachedDatabase
+          .typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}album_i_d'])!),
     );
   }
 
@@ -409,34 +701,43 @@ class $TaggedItemsTable extends TaggedItems
     return $TaggedItemsTable(attachedDatabase, alias);
   }
 
-  static JsonTypeConverter2<MediaID, int, int> $convertermediaID =
-      TypeConverter.extensionType<MediaID, int>();
+  static JsonTypeConverter2<Filename, String, String> $converterfilename =
+      TypeConverter.extensionType<Filename, String>();
   static JsonTypeConverter2<TagID, int, int> $convertertagID =
       TypeConverter.extensionType<TagID, int>();
+  static JsonTypeConverter2<AlbumID, int, int> $converteralbumID =
+      TypeConverter.extensionType<AlbumID, int>();
 }
 
 class TaggedItem extends DataClass implements Insertable<TaggedItem> {
-  final MediaID mediaID;
+  final Filename filename;
   final TagID tagID;
-  const TaggedItem({required this.mediaID, required this.tagID});
+  final AlbumID albumID;
+  const TaggedItem(
+      {required this.filename, required this.tagID, required this.albumID});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     {
-      map['media_i_d'] =
-          Variable<int>($TaggedItemsTable.$convertermediaID.toSql(mediaID));
+      map['filename'] = Variable<String>(
+          $TaggedItemsTable.$converterfilename.toSql(filename));
     }
     {
       map['tag_i_d'] =
           Variable<int>($TaggedItemsTable.$convertertagID.toSql(tagID));
+    }
+    {
+      map['album_i_d'] =
+          Variable<int>($TaggedItemsTable.$converteralbumID.toSql(albumID));
     }
     return map;
   }
 
   TaggedItemsCompanion toCompanion(bool nullToAbsent) {
     return TaggedItemsCompanion(
-      mediaID: Value(mediaID),
+      filename: Value(filename),
       tagID: Value(tagID),
+      albumID: Value(albumID),
     );
   }
 
@@ -444,85 +745,104 @@ class TaggedItem extends DataClass implements Insertable<TaggedItem> {
       {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TaggedItem(
-      mediaID: $TaggedItemsTable.$convertermediaID
-          .fromJson(serializer.fromJson<int>(json['mediaID'])),
+      filename: $TaggedItemsTable.$converterfilename
+          .fromJson(serializer.fromJson<String>(json['filename'])),
       tagID: $TaggedItemsTable.$convertertagID
           .fromJson(serializer.fromJson<int>(json['tagID'])),
+      albumID: $TaggedItemsTable.$converteralbumID
+          .fromJson(serializer.fromJson<int>(json['albumID'])),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'mediaID': serializer
-          .toJson<int>($TaggedItemsTable.$convertermediaID.toJson(mediaID)),
+      'filename': serializer.toJson<String>(
+          $TaggedItemsTable.$converterfilename.toJson(filename)),
       'tagID': serializer
           .toJson<int>($TaggedItemsTable.$convertertagID.toJson(tagID)),
+      'albumID': serializer
+          .toJson<int>($TaggedItemsTable.$converteralbumID.toJson(albumID)),
     };
   }
 
-  TaggedItem copyWith({MediaID? mediaID, TagID? tagID}) => TaggedItem(
-        mediaID: mediaID ?? this.mediaID,
+  TaggedItem copyWith({Filename? filename, TagID? tagID, AlbumID? albumID}) =>
+      TaggedItem(
+        filename: filename ?? this.filename,
         tagID: tagID ?? this.tagID,
+        albumID: albumID ?? this.albumID,
       );
   TaggedItem copyWithCompanion(TaggedItemsCompanion data) {
     return TaggedItem(
-      mediaID: data.mediaID.present ? data.mediaID.value : this.mediaID,
+      filename: data.filename.present ? data.filename.value : this.filename,
       tagID: data.tagID.present ? data.tagID.value : this.tagID,
+      albumID: data.albumID.present ? data.albumID.value : this.albumID,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('TaggedItem(')
-          ..write('mediaID: $mediaID, ')
-          ..write('tagID: $tagID')
+          ..write('filename: $filename, ')
+          ..write('tagID: $tagID, ')
+          ..write('albumID: $albumID')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(mediaID, tagID);
+  int get hashCode => Object.hash(filename, tagID, albumID);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is TaggedItem &&
-          other.mediaID == this.mediaID &&
-          other.tagID == this.tagID);
+          other.filename == this.filename &&
+          other.tagID == this.tagID &&
+          other.albumID == this.albumID);
 }
 
 class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
-  final Value<MediaID> mediaID;
+  final Value<Filename> filename;
   final Value<TagID> tagID;
+  final Value<AlbumID> albumID;
   final Value<int> rowid;
   const TaggedItemsCompanion({
-    this.mediaID = const Value.absent(),
+    this.filename = const Value.absent(),
     this.tagID = const Value.absent(),
+    this.albumID = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TaggedItemsCompanion.insert({
-    required MediaID mediaID,
+    required Filename filename,
     required TagID tagID,
+    required AlbumID albumID,
     this.rowid = const Value.absent(),
-  })  : mediaID = Value(mediaID),
-        tagID = Value(tagID);
+  })  : filename = Value(filename),
+        tagID = Value(tagID),
+        albumID = Value(albumID);
   static Insertable<TaggedItem> custom({
-    Expression<int>? mediaID,
+    Expression<String>? filename,
     Expression<int>? tagID,
+    Expression<int>? albumID,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (mediaID != null) 'media_i_d': mediaID,
+      if (filename != null) 'filename': filename,
       if (tagID != null) 'tag_i_d': tagID,
+      if (albumID != null) 'album_i_d': albumID,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   TaggedItemsCompanion copyWith(
-      {Value<MediaID>? mediaID, Value<TagID>? tagID, Value<int>? rowid}) {
+      {Value<Filename>? filename,
+      Value<TagID>? tagID,
+      Value<AlbumID>? albumID,
+      Value<int>? rowid}) {
     return TaggedItemsCompanion(
-      mediaID: mediaID ?? this.mediaID,
+      filename: filename ?? this.filename,
       tagID: tagID ?? this.tagID,
+      albumID: albumID ?? this.albumID,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -530,13 +850,17 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (mediaID.present) {
-      map['media_i_d'] = Variable<int>(
-          $TaggedItemsTable.$convertermediaID.toSql(mediaID.value));
+    if (filename.present) {
+      map['filename'] = Variable<String>(
+          $TaggedItemsTable.$converterfilename.toSql(filename.value));
     }
     if (tagID.present) {
       map['tag_i_d'] =
           Variable<int>($TaggedItemsTable.$convertertagID.toSql(tagID.value));
+    }
+    if (albumID.present) {
+      map['album_i_d'] = Variable<int>(
+          $TaggedItemsTable.$converteralbumID.toSql(albumID.value));
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -547,8 +871,9 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
   @override
   String toString() {
     return (StringBuffer('TaggedItemsCompanion(')
-          ..write('mediaID: $mediaID, ')
+          ..write('filename: $filename, ')
           ..write('tagID: $tagID, ')
+          ..write('albumID: $albumID, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -558,6 +883,7 @@ class TaggedItemsCompanion extends UpdateCompanion<TaggedItem> {
 abstract class _$AlbumDatabase extends GeneratedDatabase {
   _$AlbumDatabase(QueryExecutor e) : super(e);
   $AlbumDatabaseManager get managers => $AlbumDatabaseManager(this);
+  late final $AlbumsTable albums = $AlbumsTable(this);
   late final $MediaFilesTable mediaFiles = $MediaFilesTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $TaggedItemsTable taggedItems = $TaggedItemsTable(this);
@@ -566,31 +892,395 @@ abstract class _$AlbumDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities =>
-      [mediaFiles, tags, taggedItems];
+      [albums, mediaFiles, tags, taggedItems];
 }
 
+typedef $$AlbumsTableCreateCompanionBuilder = AlbumsCompanion Function({
+  Value<AlbumID> id,
+  required String name,
+});
+typedef $$AlbumsTableUpdateCompanionBuilder = AlbumsCompanion Function({
+  Value<AlbumID> id,
+  Value<String> name,
+});
+
+final class $$AlbumsTableReferences
+    extends BaseReferences<_$AlbumDatabase, $AlbumsTable, Album> {
+  $$AlbumsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MediaFilesTable, List<MediaFile>>
+      _mediaFilesRefsTable(_$AlbumDatabase db) => MultiTypedResultKey.fromTable(
+          db.mediaFiles,
+          aliasName: $_aliasNameGenerator(db.albums.id, db.mediaFiles.albumID));
+
+  $$MediaFilesTableProcessedTableManager get mediaFilesRefs {
+    final manager = $$MediaFilesTableTableManager($_db, $_db.mediaFiles)
+        .filter((f) => f.albumID.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_mediaFilesRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$TagsTable, List<Tag>> _tagsRefsTable(
+          _$AlbumDatabase db) =>
+      MultiTypedResultKey.fromTable(db.tags,
+          aliasName: $_aliasNameGenerator(db.albums.id, db.tags.albumID));
+
+  $$TagsTableProcessedTableManager get tagsRefs {
+    final manager = $$TagsTableTableManager($_db, $_db.tags)
+        .filter((f) => f.albumID.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_tagsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+
+  static MultiTypedResultKey<$TaggedItemsTable, List<TaggedItem>>
+      _taggedItemsRefsTable(_$AlbumDatabase db) =>
+          MultiTypedResultKey.fromTable(db.taggedItems,
+              aliasName:
+                  $_aliasNameGenerator(db.albums.id, db.taggedItems.albumID));
+
+  $$TaggedItemsTableProcessedTableManager get taggedItemsRefs {
+    final manager = $$TaggedItemsTableTableManager($_db, $_db.taggedItems)
+        .filter((f) => f.albumID.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_taggedItemsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$AlbumsTableFilterComposer
+    extends Composer<_$AlbumDatabase, $AlbumsTable> {
+  $$AlbumsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<AlbumID, AlbumID, int> get id =>
+      $composableBuilder(
+          column: $table.id,
+          builder: (column) => ColumnWithTypeConverterFilters(column));
+
+  ColumnFilters<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnFilters(column));
+
+  Expression<bool> mediaFilesRefs(
+      Expression<bool> Function($$MediaFilesTableFilterComposer f) f) {
+    final $$MediaFilesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.mediaFiles,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MediaFilesTableFilterComposer(
+              $db: $db,
+              $table: $db.mediaFiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> tagsRefs(
+      Expression<bool> Function($$TagsTableFilterComposer f) f) {
+    final $$TagsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tags,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TagsTableFilterComposer(
+              $db: $db,
+              $table: $db.tags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> taggedItemsRefs(
+      Expression<bool> Function($$TaggedItemsTableFilterComposer f) f) {
+    final $$TaggedItemsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.taggedItems,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TaggedItemsTableFilterComposer(
+              $db: $db,
+              $table: $db.taggedItems,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$AlbumsTableOrderingComposer
+    extends Composer<_$AlbumDatabase, $AlbumsTable> {
+  $$AlbumsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name => $composableBuilder(
+      column: $table.name, builder: (column) => ColumnOrderings(column));
+}
+
+class $$AlbumsTableAnnotationComposer
+    extends Composer<_$AlbumDatabase, $AlbumsTable> {
+  $$AlbumsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<AlbumID, int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> mediaFilesRefs<T extends Object>(
+      Expression<T> Function($$MediaFilesTableAnnotationComposer a) f) {
+    final $$MediaFilesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.mediaFiles,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$MediaFilesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.mediaFiles,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> tagsRefs<T extends Object>(
+      Expression<T> Function($$TagsTableAnnotationComposer a) f) {
+    final $$TagsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.tags,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TagsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.tags,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<T> taggedItemsRefs<T extends Object>(
+      Expression<T> Function($$TaggedItemsTableAnnotationComposer a) f) {
+    final $$TaggedItemsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.taggedItems,
+        getReferencedColumn: (t) => t.albumID,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$TaggedItemsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.taggedItems,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$AlbumsTableTableManager extends RootTableManager<
+    _$AlbumDatabase,
+    $AlbumsTable,
+    Album,
+    $$AlbumsTableFilterComposer,
+    $$AlbumsTableOrderingComposer,
+    $$AlbumsTableAnnotationComposer,
+    $$AlbumsTableCreateCompanionBuilder,
+    $$AlbumsTableUpdateCompanionBuilder,
+    (Album, $$AlbumsTableReferences),
+    Album,
+    PrefetchHooks Function(
+        {bool mediaFilesRefs, bool tagsRefs, bool taggedItemsRefs})> {
+  $$AlbumsTableTableManager(_$AlbumDatabase db, $AlbumsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlbumsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlbumsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlbumsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<AlbumID> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+          }) =>
+              AlbumsCompanion(
+            id: id,
+            name: name,
+          ),
+          createCompanionCallback: ({
+            Value<AlbumID> id = const Value.absent(),
+            required String name,
+          }) =>
+              AlbumsCompanion.insert(
+            id: id,
+            name: name,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) =>
+                  (e.readTable(table), $$AlbumsTableReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: (
+              {mediaFilesRefs = false,
+              tagsRefs = false,
+              taggedItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (mediaFilesRefs) db.mediaFiles,
+                if (tagsRefs) db.tags,
+                if (taggedItemsRefs) db.taggedItems
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (mediaFilesRefs)
+                    await $_getPrefetchedData<Album, $AlbumsTable, MediaFile>(
+                        currentTable: table,
+                        referencedTable:
+                            $$AlbumsTableReferences._mediaFilesRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$AlbumsTableReferences(db, table, p0)
+                                .mediaFilesRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.albumID == item.id),
+                        typedResults: items),
+                  if (tagsRefs)
+                    await $_getPrefetchedData<Album, $AlbumsTable, Tag>(
+                        currentTable: table,
+                        referencedTable:
+                            $$AlbumsTableReferences._tagsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$AlbumsTableReferences(db, table, p0).tagsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.albumID == item.id),
+                        typedResults: items),
+                  if (taggedItemsRefs)
+                    await $_getPrefetchedData<Album, $AlbumsTable, TaggedItem>(
+                        currentTable: table,
+                        referencedTable:
+                            $$AlbumsTableReferences._taggedItemsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$AlbumsTableReferences(db, table, p0)
+                                .taggedItemsRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.albumID == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$AlbumsTableProcessedTableManager = ProcessedTableManager<
+    _$AlbumDatabase,
+    $AlbumsTable,
+    Album,
+    $$AlbumsTableFilterComposer,
+    $$AlbumsTableOrderingComposer,
+    $$AlbumsTableAnnotationComposer,
+    $$AlbumsTableCreateCompanionBuilder,
+    $$AlbumsTableUpdateCompanionBuilder,
+    (Album, $$AlbumsTableReferences),
+    Album,
+    PrefetchHooks Function(
+        {bool mediaFilesRefs, bool tagsRefs, bool taggedItemsRefs})>;
 typedef $$MediaFilesTableCreateCompanionBuilder = MediaFilesCompanion Function({
-  Value<MediaID> id,
-  required Filename filePath,
+  required Filename filename,
+  Value<DateTime> createdAt,
+  required AlbumID albumID,
+  Value<int> rowid,
 });
 typedef $$MediaFilesTableUpdateCompanionBuilder = MediaFilesCompanion Function({
-  Value<MediaID> id,
-  Value<Filename> filePath,
+  Value<Filename> filename,
+  Value<DateTime> createdAt,
+  Value<AlbumID> albumID,
+  Value<int> rowid,
 });
 
 final class $$MediaFilesTableReferences
     extends BaseReferences<_$AlbumDatabase, $MediaFilesTable, MediaFile> {
   $$MediaFilesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
+  static $AlbumsTable _albumIDTable(_$AlbumDatabase db) => db.albums
+      .createAlias($_aliasNameGenerator(db.mediaFiles.albumID, db.albums.id));
+
+  $$AlbumsTableProcessedTableManager get albumID {
+    final $_column = $_itemColumn<int>('album_i_d')!;
+
+    final manager = $$AlbumsTableTableManager($_db, $_db.albums)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_albumIDTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
   static MultiTypedResultKey<$TaggedItemsTable, List<TaggedItem>>
       _taggedItemsRefsTable(_$AlbumDatabase db) =>
           MultiTypedResultKey.fromTable(db.taggedItems,
               aliasName: $_aliasNameGenerator(
-                  db.mediaFiles.id, db.taggedItems.mediaID));
+                  db.mediaFiles.filename, db.taggedItems.filename));
 
   $$TaggedItemsTableProcessedTableManager get taggedItemsRefs {
     final manager = $$TaggedItemsTableTableManager($_db, $_db.taggedItems)
-        .filter((f) => f.mediaID.id.sqlEquals($_itemColumn<int>('id')!));
+        .filter((f) =>
+            f.filename.filename.sqlEquals($_itemColumn<String>('filename')!));
 
     final cache = $_typedResult.readTableOrNull(_taggedItemsRefsTable($_db));
     return ProcessedTableManager(
@@ -607,23 +1297,41 @@ class $$MediaFilesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnWithTypeConverterFilters<MediaID, MediaID, int> get id =>
+  ColumnWithTypeConverterFilters<Filename, Filename, String> get filename =>
       $composableBuilder(
-          column: $table.id,
+          column: $table.filename,
           builder: (column) => ColumnWithTypeConverterFilters(column));
 
-  ColumnWithTypeConverterFilters<Filename, Filename, String> get filePath =>
-      $composableBuilder(
-          column: $table.filePath,
-          builder: (column) => ColumnWithTypeConverterFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  $$AlbumsTableFilterComposer get albumID {
+    final $$AlbumsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableFilterComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 
   Expression<bool> taggedItemsRefs(
       Expression<bool> Function($$TaggedItemsTableFilterComposer f) f) {
     final $$TaggedItemsTableFilterComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.id,
+        getCurrentColumn: (t) => t.filename,
         referencedTable: $db.taggedItems,
-        getReferencedColumn: (t) => t.mediaID,
+        getReferencedColumn: (t) => t.filename,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
@@ -648,11 +1356,31 @@ class $$MediaFilesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-      column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get filename => $composableBuilder(
+      column: $table.filename, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get filePath => $composableBuilder(
-      column: $table.filePath, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$AlbumsTableOrderingComposer get albumID {
+    final $$AlbumsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableOrderingComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$MediaFilesTableAnnotationComposer
@@ -664,19 +1392,39 @@ class $$MediaFilesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumnWithTypeConverter<MediaID, int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumnWithTypeConverter<Filename, String> get filename =>
+      $composableBuilder(column: $table.filename, builder: (column) => column);
 
-  GeneratedColumnWithTypeConverter<Filename, String> get filePath =>
-      $composableBuilder(column: $table.filePath, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AlbumsTableAnnotationComposer get albumID {
+    final $$AlbumsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 
   Expression<T> taggedItemsRefs<T extends Object>(
       Expression<T> Function($$TaggedItemsTableAnnotationComposer a) f) {
     final $$TaggedItemsTableAnnotationComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.id,
+        getCurrentColumn: (t) => t.filename,
         referencedTable: $db.taggedItems,
-        getReferencedColumn: (t) => t.mediaID,
+        getReferencedColumn: (t) => t.filename,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
@@ -703,7 +1451,7 @@ class $$MediaFilesTableTableManager extends RootTableManager<
     $$MediaFilesTableUpdateCompanionBuilder,
     (MediaFile, $$MediaFilesTableReferences),
     MediaFile,
-    PrefetchHooks Function({bool taggedItemsRefs})> {
+    PrefetchHooks Function({bool albumID, bool taggedItemsRefs})> {
   $$MediaFilesTableTableManager(_$AlbumDatabase db, $MediaFilesTable table)
       : super(TableManagerState(
           db: db,
@@ -715,20 +1463,28 @@ class $$MediaFilesTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$MediaFilesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
-            Value<MediaID> id = const Value.absent(),
-            Value<Filename> filePath = const Value.absent(),
+            Value<Filename> filename = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+            Value<AlbumID> albumID = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
           }) =>
               MediaFilesCompanion(
-            id: id,
-            filePath: filePath,
+            filename: filename,
+            createdAt: createdAt,
+            albumID: albumID,
+            rowid: rowid,
           ),
           createCompanionCallback: ({
-            Value<MediaID> id = const Value.absent(),
-            required Filename filePath,
+            required Filename filename,
+            Value<DateTime> createdAt = const Value.absent(),
+            required AlbumID albumID,
+            Value<int> rowid = const Value.absent(),
           }) =>
               MediaFilesCompanion.insert(
-            id: id,
-            filePath: filePath,
+            filename: filename,
+            createdAt: createdAt,
+            albumID: albumID,
+            rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (
@@ -736,11 +1492,36 @@ class $$MediaFilesTableTableManager extends RootTableManager<
                     $$MediaFilesTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({taggedItemsRefs = false}) {
+          prefetchHooksCallback: ({albumID = false, taggedItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (taggedItemsRefs) db.taggedItems],
-              addJoins: null,
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (albumID) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.albumID,
+                    referencedTable:
+                        $$MediaFilesTableReferences._albumIDTable(db),
+                    referencedColumn:
+                        $$MediaFilesTableReferences._albumIDTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (taggedItemsRefs)
@@ -752,9 +1533,9 @@ class $$MediaFilesTableTableManager extends RootTableManager<
                         managerFromTypedResult: (p0) =>
                             $$MediaFilesTableReferences(db, table, p0)
                                 .taggedItemsRefs,
-                        referencedItemsForCurrentItem: (item,
-                                referencedItems) =>
-                            referencedItems.where((e) => e.mediaID == item.id),
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.filename == item.filename),
                         typedResults: items)
                 ];
               },
@@ -774,19 +1555,35 @@ typedef $$MediaFilesTableProcessedTableManager = ProcessedTableManager<
     $$MediaFilesTableUpdateCompanionBuilder,
     (MediaFile, $$MediaFilesTableReferences),
     MediaFile,
-    PrefetchHooks Function({bool taggedItemsRefs})>;
+    PrefetchHooks Function({bool albumID, bool taggedItemsRefs})>;
 typedef $$TagsTableCreateCompanionBuilder = TagsCompanion Function({
   Value<TagID> id,
   required String name,
+  required AlbumID albumID,
 });
 typedef $$TagsTableUpdateCompanionBuilder = TagsCompanion Function({
   Value<TagID> id,
   Value<String> name,
+  Value<AlbumID> albumID,
 });
 
 final class $$TagsTableReferences
     extends BaseReferences<_$AlbumDatabase, $TagsTable, Tag> {
   $$TagsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AlbumsTable _albumIDTable(_$AlbumDatabase db) => db.albums
+      .createAlias($_aliasNameGenerator(db.tags.albumID, db.albums.id));
+
+  $$AlbumsTableProcessedTableManager get albumID {
+    final $_column = $_itemColumn<int>('album_i_d')!;
+
+    final manager = $$AlbumsTableTableManager($_db, $_db.albums)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_albumIDTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
 
   static MultiTypedResultKey<$TaggedItemsTable, List<TaggedItem>>
       _taggedItemsRefsTable(_$AlbumDatabase db) =>
@@ -819,6 +1616,26 @@ class $$TagsTableFilterComposer extends Composer<_$AlbumDatabase, $TagsTable> {
 
   ColumnFilters<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnFilters(column));
+
+  $$AlbumsTableFilterComposer get albumID {
+    final $$AlbumsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableFilterComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 
   Expression<bool> taggedItemsRefs(
       Expression<bool> Function($$TaggedItemsTableFilterComposer f) f) {
@@ -856,6 +1673,26 @@ class $$TagsTableOrderingComposer
 
   ColumnOrderings<String> get name => $composableBuilder(
       column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  $$AlbumsTableOrderingComposer get albumID {
+    final $$AlbumsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableOrderingComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$TagsTableAnnotationComposer
@@ -872,6 +1709,26 @@ class $$TagsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  $$AlbumsTableAnnotationComposer get albumID {
+    final $$AlbumsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 
   Expression<T> taggedItemsRefs<T extends Object>(
       Expression<T> Function($$TaggedItemsTableAnnotationComposer a) f) {
@@ -906,7 +1763,7 @@ class $$TagsTableTableManager extends RootTableManager<
     $$TagsTableUpdateCompanionBuilder,
     (Tag, $$TagsTableReferences),
     Tag,
-    PrefetchHooks Function({bool taggedItemsRefs})> {
+    PrefetchHooks Function({bool albumID, bool taggedItemsRefs})> {
   $$TagsTableTableManager(_$AlbumDatabase db, $TagsTable table)
       : super(TableManagerState(
           db: db,
@@ -920,28 +1777,56 @@ class $$TagsTableTableManager extends RootTableManager<
           updateCompanionCallback: ({
             Value<TagID> id = const Value.absent(),
             Value<String> name = const Value.absent(),
+            Value<AlbumID> albumID = const Value.absent(),
           }) =>
               TagsCompanion(
             id: id,
             name: name,
+            albumID: albumID,
           ),
           createCompanionCallback: ({
             Value<TagID> id = const Value.absent(),
             required String name,
+            required AlbumID albumID,
           }) =>
               TagsCompanion.insert(
             id: id,
             name: name,
+            albumID: albumID,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) =>
                   (e.readTable(table), $$TagsTableReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({taggedItemsRefs = false}) {
+          prefetchHooksCallback: ({albumID = false, taggedItemsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (taggedItemsRefs) db.taggedItems],
-              addJoins: null,
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (albumID) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.albumID,
+                    referencedTable: $$TagsTableReferences._albumIDTable(db),
+                    referencedColumn:
+                        $$TagsTableReferences._albumIDTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (taggedItemsRefs)
@@ -974,17 +1859,19 @@ typedef $$TagsTableProcessedTableManager = ProcessedTableManager<
     $$TagsTableUpdateCompanionBuilder,
     (Tag, $$TagsTableReferences),
     Tag,
-    PrefetchHooks Function({bool taggedItemsRefs})>;
+    PrefetchHooks Function({bool albumID, bool taggedItemsRefs})>;
 typedef $$TaggedItemsTableCreateCompanionBuilder = TaggedItemsCompanion
     Function({
-  required MediaID mediaID,
+  required Filename filename,
   required TagID tagID,
+  required AlbumID albumID,
   Value<int> rowid,
 });
 typedef $$TaggedItemsTableUpdateCompanionBuilder = TaggedItemsCompanion
     Function({
-  Value<MediaID> mediaID,
+  Value<Filename> filename,
   Value<TagID> tagID,
+  Value<AlbumID> albumID,
   Value<int> rowid,
 });
 
@@ -992,16 +1879,16 @@ final class $$TaggedItemsTableReferences
     extends BaseReferences<_$AlbumDatabase, $TaggedItemsTable, TaggedItem> {
   $$TaggedItemsTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $MediaFilesTable _mediaIDTable(_$AlbumDatabase db) =>
-      db.mediaFiles.createAlias(
-          $_aliasNameGenerator(db.taggedItems.mediaID, db.mediaFiles.id));
+  static $MediaFilesTable _filenameTable(_$AlbumDatabase db) =>
+      db.mediaFiles.createAlias($_aliasNameGenerator(
+          db.taggedItems.filename, db.mediaFiles.filename));
 
-  $$MediaFilesTableProcessedTableManager get mediaID {
-    final $_column = $_itemColumn<int>('media_i_d')!;
+  $$MediaFilesTableProcessedTableManager get filename {
+    final $_column = $_itemColumn<String>('filename')!;
 
     final manager = $$MediaFilesTableTableManager($_db, $_db.mediaFiles)
-        .filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_mediaIDTable($_db));
+        .filter((f) => f.filename.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_filenameTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: [item]));
@@ -1020,6 +1907,20 @@ final class $$TaggedItemsTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: [item]));
   }
+
+  static $AlbumsTable _albumIDTable(_$AlbumDatabase db) => db.albums
+      .createAlias($_aliasNameGenerator(db.taggedItems.albumID, db.albums.id));
+
+  $$AlbumsTableProcessedTableManager get albumID {
+    final $_column = $_itemColumn<int>('album_i_d')!;
+
+    final manager = $$AlbumsTableTableManager($_db, $_db.albums)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_albumIDTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
 }
 
 class $$TaggedItemsTableFilterComposer
@@ -1031,12 +1932,12 @@ class $$TaggedItemsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  $$MediaFilesTableFilterComposer get mediaID {
+  $$MediaFilesTableFilterComposer get filename {
     final $$MediaFilesTableFilterComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.mediaID,
+        getCurrentColumn: (t) => t.filename,
         referencedTable: $db.mediaFiles,
-        getReferencedColumn: (t) => t.id,
+        getReferencedColumn: (t) => t.filename,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
@@ -1070,6 +1971,26 @@ class $$TaggedItemsTableFilterComposer
             ));
     return composer;
   }
+
+  $$AlbumsTableFilterComposer get albumID {
+    final $$AlbumsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableFilterComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$TaggedItemsTableOrderingComposer
@@ -1081,12 +2002,12 @@ class $$TaggedItemsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  $$MediaFilesTableOrderingComposer get mediaID {
+  $$MediaFilesTableOrderingComposer get filename {
     final $$MediaFilesTableOrderingComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.mediaID,
+        getCurrentColumn: (t) => t.filename,
         referencedTable: $db.mediaFiles,
-        getReferencedColumn: (t) => t.id,
+        getReferencedColumn: (t) => t.filename,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
@@ -1120,6 +2041,26 @@ class $$TaggedItemsTableOrderingComposer
             ));
     return composer;
   }
+
+  $$AlbumsTableOrderingComposer get albumID {
+    final $$AlbumsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableOrderingComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$TaggedItemsTableAnnotationComposer
@@ -1131,12 +2072,12 @@ class $$TaggedItemsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  $$MediaFilesTableAnnotationComposer get mediaID {
+  $$MediaFilesTableAnnotationComposer get filename {
     final $$MediaFilesTableAnnotationComposer composer = $composerBuilder(
         composer: this,
-        getCurrentColumn: (t) => t.mediaID,
+        getCurrentColumn: (t) => t.filename,
         referencedTable: $db.mediaFiles,
-        getReferencedColumn: (t) => t.id,
+        getReferencedColumn: (t) => t.filename,
         builder: (joinBuilder,
                 {$addJoinBuilderToRootComposer,
                 $removeJoinBuilderFromRootComposer}) =>
@@ -1170,6 +2111,26 @@ class $$TaggedItemsTableAnnotationComposer
             ));
     return composer;
   }
+
+  $$AlbumsTableAnnotationComposer get albumID {
+    final $$AlbumsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.albumID,
+        referencedTable: $db.albums,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$AlbumsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.albums,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
 }
 
 class $$TaggedItemsTableTableManager extends RootTableManager<
@@ -1183,7 +2144,7 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
     $$TaggedItemsTableUpdateCompanionBuilder,
     (TaggedItem, $$TaggedItemsTableReferences),
     TaggedItem,
-    PrefetchHooks Function({bool mediaID, bool tagID})> {
+    PrefetchHooks Function({bool filename, bool tagID, bool albumID})> {
   $$TaggedItemsTableTableManager(_$AlbumDatabase db, $TaggedItemsTable table)
       : super(TableManagerState(
           db: db,
@@ -1195,23 +2156,27 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
           createComputedFieldComposer: () =>
               $$TaggedItemsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
-            Value<MediaID> mediaID = const Value.absent(),
+            Value<Filename> filename = const Value.absent(),
             Value<TagID> tagID = const Value.absent(),
+            Value<AlbumID> albumID = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               TaggedItemsCompanion(
-            mediaID: mediaID,
+            filename: filename,
             tagID: tagID,
+            albumID: albumID,
             rowid: rowid,
           ),
           createCompanionCallback: ({
-            required MediaID mediaID,
+            required Filename filename,
             required TagID tagID,
+            required AlbumID albumID,
             Value<int> rowid = const Value.absent(),
           }) =>
               TaggedItemsCompanion.insert(
-            mediaID: mediaID,
+            filename: filename,
             tagID: tagID,
+            albumID: albumID,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0
@@ -1220,7 +2185,8 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
                     $$TaggedItemsTableReferences(db, table, e)
                   ))
               .toList(),
-          prefetchHooksCallback: ({mediaID = false, tagID = false}) {
+          prefetchHooksCallback: (
+              {filename = false, tagID = false, albumID = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -1237,14 +2203,15 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
                       dynamic,
                       dynamic,
                       dynamic>>(state) {
-                if (mediaID) {
+                if (filename) {
                   state = state.withJoin(
                     currentTable: table,
-                    currentColumn: table.mediaID,
+                    currentColumn: table.filename,
                     referencedTable:
-                        $$TaggedItemsTableReferences._mediaIDTable(db),
-                    referencedColumn:
-                        $$TaggedItemsTableReferences._mediaIDTable(db).id,
+                        $$TaggedItemsTableReferences._filenameTable(db),
+                    referencedColumn: $$TaggedItemsTableReferences
+                        ._filenameTable(db)
+                        .filename,
                   ) as T;
                 }
                 if (tagID) {
@@ -1255,6 +2222,16 @@ class $$TaggedItemsTableTableManager extends RootTableManager<
                         $$TaggedItemsTableReferences._tagIDTable(db),
                     referencedColumn:
                         $$TaggedItemsTableReferences._tagIDTable(db).id,
+                  ) as T;
+                }
+                if (albumID) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.albumID,
+                    referencedTable:
+                        $$TaggedItemsTableReferences._albumIDTable(db),
+                    referencedColumn:
+                        $$TaggedItemsTableReferences._albumIDTable(db).id,
                   ) as T;
                 }
 
@@ -1279,11 +2256,13 @@ typedef $$TaggedItemsTableProcessedTableManager = ProcessedTableManager<
     $$TaggedItemsTableUpdateCompanionBuilder,
     (TaggedItem, $$TaggedItemsTableReferences),
     TaggedItem,
-    PrefetchHooks Function({bool mediaID, bool tagID})>;
+    PrefetchHooks Function({bool filename, bool tagID, bool albumID})>;
 
 class $AlbumDatabaseManager {
   final _$AlbumDatabase _db;
   $AlbumDatabaseManager(this._db);
+  $$AlbumsTableTableManager get albums =>
+      $$AlbumsTableTableManager(_db, _db.albums);
   $$MediaFilesTableTableManager get mediaFiles =>
       $$MediaFilesTableTableManager(_db, _db.mediaFiles);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);

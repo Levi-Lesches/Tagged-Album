@@ -3,16 +3,19 @@ import "package:album/services.dart";
 import "package:drift/drift.dart";
 
 class TagsModel extends DataModel {
+  final Album album;
+  TagsModel(this.album);
+
   Set<Tag> tags = {};
 
   @override
   Future<void> init() async {
-    tags = (await services.database.getTags()).toSet();
+    tags = (await services.database.getTags(album)).toSet();
     notifyListeners();
   }
 
   Future<void> createTag(String name) async {
-    final tag = await services.database.createTag(name);
+    final tag = await services.database.createTag(album, name);
     tags.add(tag);
     notifyListeners();
   }
