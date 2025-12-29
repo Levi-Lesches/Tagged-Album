@@ -1,6 +1,7 @@
 import "dart:io";
 
 import "package:album/data.dart";
+import "package:mime/mime.dart";
 import "package:path_provider/path_provider.dart";
 import "package:uuid/uuid.dart";
 
@@ -12,7 +13,9 @@ class FilesService extends Service {
 
   @override
   Future<void> init() async {
-    dir = await getApplicationDocumentsDirectory();
+    final root = await getApplicationDocumentsDirectory();
+    dir = Directory(root / "Albums-App-Media");
+    await dir.create();
   }
 
   Future<Filename> copyFile(File file) async {
@@ -23,4 +26,7 @@ class FilesService extends Service {
 
   Future<void> deleteFile(Filename filename) =>
     File(dir / filename.filename).delete();
+
+  static bool isVideo(File file) => lookupMimeType(file.absolute.path)
+    ?.startsWith("video") ?? false;
 }

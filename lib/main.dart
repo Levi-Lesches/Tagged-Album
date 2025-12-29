@@ -3,11 +3,13 @@ import "package:flutter/material.dart";
 import "package:album/models.dart";
 import "package:album/pages.dart";
 import "package:album/services.dart";
+import "package:video_player_media_kit/video_player_media_kit.dart";
 
 Future<void> main() async {
   await services.init();
   await models.init();
   await models.initFromOthers();
+  VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
   runApp(const AlbumApp());
 }
 

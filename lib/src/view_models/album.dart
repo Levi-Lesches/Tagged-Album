@@ -4,6 +4,8 @@ import "package:album/data.dart";
 import "package:album/models.dart";
 import "package:album/services.dart";
 
+import "package:file_selector/file_selector.dart";
+
 import "view_model.dart";
 
 /// The view model for the home page.
@@ -21,7 +23,7 @@ class AlbumModel extends ViewModel {
 
   @override
   Future<void> init() async {
-    notifyListeners();
+    await search();
   }
 
   void toggleTag(Tag tag) {
@@ -39,12 +41,42 @@ class AlbumModel extends ViewModel {
     notifyListeners();
   }
 
-  Future<void> copyDir(Directory dir) async {
+  Future<void> copyFile(File file) async {
+    final filename = await services.files.copyFile(file);
+    await services.database.createMedia(album, filename);
+  }
+
+  Future<void> uploadFolder() async {
+    final path = await getDirectoryPath(
+      canCreateDirectories: true,
+      confirmButtonText: "Add",
+    );
+    if (path == null) return;
+    final dir = Directory(path);
     await for (final file in dir.list()) {
       if (file is! File) continue;
-      final filename = await services.files.copyFile(file);
-      await services.database.createMedia(album, filename);
-      await search();
+      await copyFile(file);
     }
+    await search();
+  }
+
+  Future<void> uploadFiles() async {
+    final files = await openFiles(
+      confirmButtonText: "Add",
+    );
+    if (files.isEmpty) return;
+    for (final xFile in files) {
+      final file = File(xFile.path);
+      await copyFile(file);
+    }
+    await search();
+  }
+
+  File getFile(int index) => File(services.files.dir / media[index].filename);
+
+  Future<void> deleteMedia(int index) async {
+    final file = media.removeAt(index);
+    await services.database.deleteMedia(file);
+    notifyListeners();
   }
 }

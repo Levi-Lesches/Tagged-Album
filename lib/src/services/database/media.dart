@@ -18,7 +18,8 @@ extension MediaUtils on AlbumDatabase {
     ]);
     query2
       ..addColumns([numTags])
-      ..groupBy([mediaFiles.filename]);
+      ..groupBy([mediaFiles.filename])
+      ..orderBy([OrderingTerm.desc(mediaFiles.createdAt)]);
     return [
       for (final item in await query2.get())
         if (item.read(numTags) == tags.length)
@@ -27,7 +28,11 @@ extension MediaUtils on AlbumDatabase {
   }
 
   Future<List<MediaFile>> getMedia(Album album, {required int limit}) => managers.mediaFiles
-      .filter((file) => file.albumID.id(album.id))
-      .limit(limit)
-      .get();
+    .filter((file) => file.albumID.id(album.id))
+    .limit(limit)
+    .orderBy((o) => o.createdAt.desc())
+    .get();
+
+  Future<void> deleteMedia(MediaFile file) => managers.mediaFiles
+    .filter((f) => f.filename(file.filename)).delete();
 }
