@@ -16,7 +16,7 @@ class TagsModel extends DataModel {
   }
 
   Future<Tag> createTag(String name) async {
-    final tag = await services.database.createTag(album, name);
+    final tag = await services.database.createTag(album, name.toLowerCase());
     tags.add(tag);
     notifyListeners();
     return tag;

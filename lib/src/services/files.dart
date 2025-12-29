@@ -1,6 +1,7 @@
 import "dart:io";
 
 import "package:album/data.dart";
+import "package:album/services.dart";
 import "package:mime/mime.dart";
 import "package:path_provider/path_provider.dart";
 import "package:uuid/uuid.dart";
@@ -27,6 +28,8 @@ class FilesService extends Service {
   Future<void> deleteFile(Filename filename) =>
     File(dir / filename.filename).delete();
 
-  static bool isVideo(File file) => lookupMimeType(file.absolute.path)
+  bool isVideo(MediaFile media) => lookupMimeType(dir / media.filename)
     ?.startsWith("video") ?? false;
+
+  File find(MediaFile media) => File(dir / media.filename);
 }

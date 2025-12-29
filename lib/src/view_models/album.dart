@@ -19,6 +19,7 @@ class AlbumModel extends ViewModel {
     tagsModel = TagsModel(album);
 
   Set<Tag> get allTags => tagsModel.tags;
+  String get lastWord => searchController.text.lastWord;
   Set<Tag> get query => searchController.text
     .split(" ")
     .map(tagsModel.find)
@@ -30,6 +31,7 @@ class AlbumModel extends ViewModel {
 
   @override
   Future<void> init() async {
+    tagsModel.addListener(notifyListeners);
     await search();
   }
 
@@ -88,7 +90,7 @@ class AlbumModel extends ViewModel {
   }
 
   Iterable<Tag> get suggestedTags => allTags.difference(query)
-    .where((tag) => tag.name.contains(searchController.text.lastWord));
+    .where((tag) => tag.name.contains(lastWord));
 
   void updateSearchTag(Tag tag) {
     final parts = searchController.text.split(" ");

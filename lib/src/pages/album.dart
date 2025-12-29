@@ -1,6 +1,6 @@
 import "dart:io";
 
-import "package:album/data.dart";
+import "package:album/pages.dart";
 import "package:album/services.dart";
 import "package:chewie/chewie.dart";
 import "package:flutter/material.dart";
@@ -17,10 +17,10 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
   @override
   AlbumModel createModel() => AlbumModel(album);
 
-  Widget getThumbnail(File file) {
+  Widget getThumbnail(MediaFile media, File file) {
     if (!file.existsSync()) {
       return const Icon(Icons.error);
-    } else if (FilesService.isVideo(file)) {
+    } else if (services.files.isVideo(media)) {
       // return const Icon(Icons.movie);
       final controller = VideoPlayerController.file(file);
       final chewieController = ChewieController(
@@ -65,6 +65,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               const SizedBox(width: 24),
               Expanded(
                 child: SearchAnchor.bar(
+                  shrinkWrap: true,
                   searchController: model.searchController,
                   barHintText: "Search",
                   onSubmitted: (_) => model.search(),
@@ -73,16 +74,24 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                       ListTile(
                         title: Text(tag.name),
                         onTap: () => model.updateSearchTag(tag),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete),
+                          onPressed: () async {
+                            controller.closeView(controller.text);
+                            await model.tagsModel.deleteTag(tag);
+                          },
+                        ),
                       ),
-                    ListTile(
-                      leading: const Icon(Icons.new_label),
-                      title: const Text("Create new tag"),
-                      subtitle: Text(controller.text.lastWord),
-                      onTap: () async {
-                        final tag = await model.tagsModel.createTag(controller.text.lastWord);
-                        model.updateSearchTag(tag);
-                      },
-                    ),
+                    if (!model.allTags.any((tag) => tag.name == model.lastWord))
+                      ListTile(
+                        leading: const Icon(Icons.new_label),
+                        title: const Text("Create new tag"),
+                        subtitle: Text(model.lastWord),
+                        onTap: () async {
+                          final tag = await model.tagsModel.createTag(model.lastWord);
+                          model.updateSearchTag(tag);
+                        },
+                      ),
                   ],
                 ),
               ),
@@ -100,12 +109,17 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, mainAxisSpacing: 8, crossAxisSpacing: 8),
               itemBuilder: (context, index) {
                 final file = model.getFile(index);
-                final child = getThumbnail(file);
+                final child = getThumbnail(model.media[index], file);
                 return Material(
                   elevation: 8,
                   child: MenuAnchor(
                     builder: (context, controller, _) => InkWell(
-                      onTap: () { },
+                      // onTap: () => router.push("${Routes.media}/${model.media[index].filename}", extra: model),
+                      onTap: () => router.push(Routes.media, extra: MediaViewModel(
+                        albumModel: model,
+                        gallery: model.media,
+                        index: index,
+                      ),),
                       onSecondaryTap: controller.open,
                       child: child,
                     ),
