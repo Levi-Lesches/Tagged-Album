@@ -30,6 +30,6 @@ void main() => test("Tag matching", () async {
   await db.addTagToMedia(tag2, image3);
 
   final page = Pagination();
-  final both = await db.getMediaWithTags(album, {tag1.id, tag2.id}, page);
+  final both = await db.getMediaWithTags({tag1.id, tag2.id}, page);
   expect(both.length, 2);
 });

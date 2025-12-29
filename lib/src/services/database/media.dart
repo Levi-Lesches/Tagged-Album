@@ -8,12 +8,11 @@ extension MediaUtils on AlbumDatabase {
   Future<MediaFile> createMedia(Album album, Filename filename) => managers.mediaFiles
       .createReturning((o) => o(albumID: album.id, filename: filename));
 
-  Future<List<MediaFile>> getMediaWithTags(Album album, Set<TagID> tags, Pagination page) async {
+  Future<List<MediaFile>> getMediaWithTags(Set<TagID> tags, Pagination page) async {
     if (tags.isEmpty) throw ArgumentError("Cannot filter by an empty set");
     final numTags = taggedItems.tagID.count();
     final query = select(taggedItems)
-      ..where((item) => item.tagID.isIn(tags))
-      ..where((item) => item.albumID.equals(album.id));
+      ..where((item) => item.tagID.isIn(tags));
     final query2 = query.join([
       innerJoin(mediaFiles, mediaFiles.filename.equalsExp(taggedItems.filename)),
     ]);
@@ -49,5 +48,15 @@ extension MediaUtils on AlbumDatabase {
       for (final result in await query2.get())
         result.readTable(tags),
     };
+  }
+
+  Future<List<MediaFile>> getMediaWithoutTag(Tag tag, Pagination page) async {
+    final mediaWithTagQuery = selectOnly(taggedItems)
+      ..addColumns([taggedItems.filename])
+      ..where(taggedItems.tagID.equals(tag.id));
+    final mediaWithoutTagQuery = select(mediaFiles)
+      ..where((file) => file.albumID.equals(tag.albumID))
+      ..where((file) => file.filename.isNotInQuery(mediaWithTagQuery));
+    return mediaWithoutTagQuery.paginate(page).get();
   }
 }

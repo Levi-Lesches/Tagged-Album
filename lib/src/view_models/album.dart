@@ -3,10 +3,11 @@ import "dart:io";
 import "package:album/data.dart";
 import "package:album/models.dart";
 import "package:album/services.dart";
+import "package:album/widgets.dart";
 import "package:drift_pagination/drift_pagination.dart";
 
 import "package:file_selector/file_selector.dart";
-import "package:flutter/material.dart";
+import "package:flutter/material.dart" show SearchController;
 
 import "view_model.dart";
 
@@ -21,11 +22,13 @@ class AlbumModel extends ViewModel {
 
   Set<Tag> get allTags => tagsModel.tags;
   String get lastWord => searchController.text.lastWord;
-  Set<Tag> get query => searchController.text
-    .split(" ")
-    .map(tagsModel.find)
-    .nonNulls
-    .toSet();
+  late final tagEditor = TextEditor(tagsModel.createTag);
+  Set<Tag> query = {};
+  // Set<Tag> get query => searchController.text
+  //   .split(" ")
+  //   .map(tagsModel.find)
+  //   .nonNulls
+  //   .toSet();
 
   List<MediaFile> media = [];
   static int limit = 100;
@@ -37,13 +40,14 @@ class AlbumModel extends ViewModel {
     await search();
   }
 
-  void toggleTag(Tag tag) {
+  Future<void> toggleTag(Tag tag) async {
     query.toggle(tag);
     notifyListeners();
+    await search();
   }
 
   void closeSuggestions() {
-    if (searchController.isOpen) {
+    if (searchController.isAttached && searchController.isOpen) {
       searchController.closeView(searchController.text);
     }
   }
@@ -62,9 +66,15 @@ class AlbumModel extends ViewModel {
     await search();
   }
 
-  Future<List<MediaFile>> _search() => query.isEmpty
-    ? services.database.getMedia(album, limit: limit, page: page)
-    : services.database.getMediaWithTags(album, {for (final tag in query) tag.id }, page);
+  Future<List<MediaFile>> _search() {
+    if (bulkAdding case final Tag tag) {
+      return services.database.getMediaWithoutTag(tag, page);
+    } else if (query.isEmpty) {
+      return services.database.getMedia(album, limit: limit, page: page);
+    } else {
+      return services.database.getMediaWithTags({for (final tag in query) tag.id }, page);
+    }
+  }
 
   Future<void> copyFile(File file) async {
     final filename = await services.files.copyFile(file);
@@ -120,5 +130,37 @@ class AlbumModel extends ViewModel {
     page = page.next;
     media.addAll(await _search());
     notifyListeners();
+  }
+
+  Tag? bulkAdding;
+  bool get isBulkAdding => bulkAdding != null;
+  Set<MediaFile> bulkMedia = {};
+  Future<void> bulkAdd(Tag tag) async {
+    page = Pagination(limit: limit);
+    bulkAdding = tag;
+    bulkMedia.clear();
+    media.clear();
+    media.addAll(await _search());
+    notifyListeners();
+  }
+
+  void toggleBulkMedia(MediaFile media) {
+    bulkMedia.toggle(media);
+    notifyListeners();
+  }
+
+  Future<void> cancelBulkAdd() async {
+    bulkAdding = null;
+    bulkMedia.clear();
+    await clearSearch();
+  }
+
+  Future<void> finishBulkAdd() async {
+    final tag = bulkAdding;
+    if (tag == null) return;
+    for (final media in bulkMedia) {
+      await services.database.addTagToMedia(tag, media);
+    }
+    await cancelBulkAdd();
   }
 }
