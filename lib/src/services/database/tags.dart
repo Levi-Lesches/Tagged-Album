@@ -10,12 +10,14 @@ extension TagsUtils on AlbumDatabase {
   Future<void> addTagToMedia(Tag tag, MediaFile media) => managers.taggedItems
     .createReturning((o) => o(albumID: media.albumID, filename: media.filename, tagID: tag.id));
 
-  Future<void> removeTagFromMedia(Tag tag, Filename filename) async {
+  Future<void> removeTagFromMedia(Tag tag, MediaFile media) async {
     final query = delete(taggedItems)
-      ..where((otherTag) => otherTag.filename.equals(filename) & otherTag.tagID.equals(tag.id));
+      ..where((otherTag) => otherTag.filename.equals(media.filename) & otherTag.tagID.equals(tag.id));
     await query.go();
   }
 
-  Future<List<Tag>> getTags(Album album) =>
-    managers.tags.filter((tag) => tag.albumID.id(album.id)).get();
+  Future<Set<Tag>> getTags(AlbumID album) async {
+    final tags = await managers.tags.filter((tag) => tag.albumID.id(album)).get();
+    return tags.toSet();
+  }
 }

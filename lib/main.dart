@@ -1,3 +1,4 @@
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 
 import "package:album/models.dart";
@@ -9,7 +10,7 @@ Future<void> main() async {
   await services.init();
   await models.init();
   await models.initFromOthers();
-  VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
+  if (!kDebugMode) VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
   runApp(const AlbumApp());
 }
 

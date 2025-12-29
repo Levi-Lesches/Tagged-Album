@@ -1,6 +1,7 @@
 import "dart:io";
 
 import "package:album/data.dart";
+import "package:drift_pagination/drift_pagination.dart";
 import "package:test/test.dart";
 
 // Avoids importing Flutter dependencies
@@ -28,6 +29,7 @@ void main() => test("Tag matching", () async {
   await db.addTagToMedia(tag1, image3);
   await db.addTagToMedia(tag2, image3);
 
-  final both = await db.getMediaWithTags(album, {tag1.id, tag2.id});
+  final page = Pagination();
+  final both = await db.getMediaWithTags(album, {tag1.id, tag2.id}, page);
   expect(both.length, 2);
 });

@@ -3,6 +3,7 @@ import "dart:io";
 import "package:album/data.dart";
 import "package:album/models.dart";
 import "package:album/services.dart";
+import "package:drift_pagination/drift_pagination.dart";
 
 import "package:file_selector/file_selector.dart";
 import "package:flutter/material.dart";
@@ -27,10 +28,11 @@ class AlbumModel extends ViewModel {
     .toSet();
 
   List<MediaFile> media = [];
-  int limit = 200;
+  static int limit = 100;
 
   @override
   Future<void> init() async {
+    await tagsModel.init();
     tagsModel.addListener(notifyListeners);
     await search();
   }
@@ -40,15 +42,29 @@ class AlbumModel extends ViewModel {
     notifyListeners();
   }
 
-  Future<void> search() async {
-    if (query.isEmpty) {
-      media = await services.database.getMedia(album, limit: limit);
-    } else {
-      final tagIDs = {for (final tag in query) tag.id };
-      media = await services.database.getMediaWithTags(album, tagIDs);
+  void closeSuggestions() {
+    if (searchController.isOpen) {
+      searchController.closeView(searchController.text);
     }
+  }
+
+  Pagination page = Pagination(limit: limit);
+  Future<void> search() async {
+    closeSuggestions();
+    page = Pagination(limit: limit);
+    media.clear();
+    media.addAll(await _search());
     notifyListeners();
   }
+
+  Future<void> clearSearch() async {
+    searchController.clear();
+    await search();
+  }
+
+  Future<List<MediaFile>> _search() => query.isEmpty
+    ? services.database.getMedia(album, limit: limit, page: page)
+    : services.database.getMediaWithTags(album, {for (final tag in query) tag.id }, page);
 
   Future<void> copyFile(File file) async {
     final filename = await services.files.copyFile(file);
@@ -89,13 +105,20 @@ class AlbumModel extends ViewModel {
     notifyListeners();
   }
 
-  Iterable<Tag> get suggestedTags => allTags.difference(query)
+  Iterable<Tag> get suggestedTags => allTags
     .where((tag) => tag.name.contains(lastWord));
 
   void updateSearchTag(Tag tag) {
+    closeSuggestions();
     final parts = searchController.text.split(" ");
     parts[parts.length - 1] = tag.name;
     searchController.text = "${parts.join(" ")} ";
+    notifyListeners();
+  }
+
+  Future<void> loadMore() async {
+    page = page.next;
+    media.addAll(await _search());
     notifyListeners();
   }
 }

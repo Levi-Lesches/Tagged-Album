@@ -11,7 +11,7 @@ class TagsModel extends DataModel {
 
   @override
   Future<void> init() async {
-    tags = (await services.database.getTags(album)).toSet();
+    tags = (await services.database.getTags(album.id)).toSet();
     notifyListeners();
   }
 

@@ -39,6 +39,10 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
   @override
   Widget build(BuildContext context, AlbumModel model) => Scaffold(
     appBar: AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.home),
+        onPressed: () => router.go(Routes.home),
+      ),
       title: Text(model.album.name),
       actions: [
         // IconButton(  // delete, rename, bulk add
@@ -82,7 +86,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                           },
                         ),
                       ),
-                    if (!model.allTags.any((tag) => tag.name == model.lastWord))
+                    if (controller.text.isNotEmpty && !model.allTags.any((tag) => tag.name == model.lastWord))
                       ListTile(
                         leading: const Icon(Icons.new_label),
                         title: const Text("Create new tag"),
@@ -100,6 +104,11 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                 icon: const Icon(Icons.search),
                 onPressed: model.search,
               ),
+              const SizedBox(width: 16),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: model.clearSearch,
+              ),
               const SizedBox(width: 24),
             ],
           ),
@@ -114,8 +123,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                   elevation: 8,
                   child: MenuAnchor(
                     builder: (context, controller, _) => InkWell(
-                      // onTap: () => router.push("${Routes.media}/${model.media[index].filename}", extra: model),
-                      onTap: () => router.push(Routes.media, extra: MediaViewModel(
+                      onTap: () => router.pushNamed(Routes.media, extra: MediaViewModel(
                         albumModel: model,
                         gallery: model.media,
                         index: index,
@@ -134,6 +142,10 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               },
               itemCount: model.media.length,
             ),
+          ),
+          OutlinedButton(
+            onPressed: model.loadMore,
+            child: const Text("Load More"),
           ),
         ],
       ),
