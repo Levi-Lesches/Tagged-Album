@@ -1,5 +1,6 @@
 import "dart:async";
 
+import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 
 import "package:album/models.dart";
@@ -7,22 +8,23 @@ import "package:album/pages.dart";
 import "package:album/services.dart";
 import "package:video_player_media_kit/video_player_media_kit.dart";
 
-void main() => runZonedGuarded(() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await services.init();
-  await models.init();
-  await models.initFromOthers();
-  VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
-  runApp(const AlbumApp());
-},
-(error, stack) {
-      if (error.toString().contains("init() has not been implemented")) {
-        // ignore
-      } else {
-        Error.throwWithStackTrace(error, stack);
-      }
-    },
-  );
+void main() => runZonedGuarded(
+  () async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await services.init();
+    await models.init();
+    await models.initFromOthers();
+    if (!kDebugMode) VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
+    runApp(const AlbumApp());
+  },
+  (error, stack) {
+    if (error.toString().contains("init() has not been implemented")) {
+      // ignore
+    } else {
+      Error.throwWithStackTrace(error, stack);
+    }
+  },
+);
 
 
 /// The main app widget.

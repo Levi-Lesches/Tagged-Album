@@ -114,7 +114,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                 runSpacing: 8,
                 spacing: 8,
                 children: [
-                  for (final tag in model.allTags)
+                  for (final tag in model.tagsModel.sorted)
                     tagChip(model, tag),
                   IconButton(
                     icon: const Icon(Icons.close),
@@ -166,11 +166,11 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               ),
             ],
           ),
-
           const Divider(),
           const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
+              cacheExtent: 100,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: model.numPerRow, mainAxisSpacing: 8, crossAxisSpacing: 8),
               itemBuilder: (context, index) {
                 final file = services.files.find(model.media[index]);

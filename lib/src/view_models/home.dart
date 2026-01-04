@@ -7,6 +7,7 @@ import "package:album/services.dart";
 import "package:album/widgets.dart";
 import "package:archive/archive.dart";
 import "package:archive/archive_io.dart";
+import "package:permission_handler/permission_handler.dart";
 
 import "view_model.dart";
 
@@ -39,6 +40,9 @@ class HomeModel extends ViewModel {
 
   Future<void> export() async {
     final archive = Archive();
+    await Permission.accessMediaLocation.request();
+    await Permission.manageExternalStorage.request();
+    await Permission.storage.request();
     final files = await services.files.dir.list().toList();
     final outputFile = await services.files.pickSaveFile();
     if (outputFile == null) return;

@@ -43,7 +43,8 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
                       width: MediaQuery.sizeOf(context).width,
                       height: MediaQuery.sizeOf(context).height,
                       child: model.isVideo
-                        ? Chewie(controller: model.videoController!)
+                        ? model.videoController == null
+                          ? Container() : Chewie(controller: model.videoController!, key: ValueKey(model.index))
                         : LayoutBuilder(
                           builder: (context, constraints) => GestureDetector(
                             onDoubleTap: () => model.zoom(constraints),
@@ -65,7 +66,7 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
                         color: Colors.white,
                         iconSize: 48,
                         icon: const Icon(Icons.arrow_circle_left),
-                        onPressed: model.prev,
+                        onPressed: model.isSwitching ? null : model.prev,
                       ),
                     ),
                   ),
@@ -77,7 +78,7 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
                         color: Colors.white,
                         iconSize: 48,
                         icon: const Icon(Icons.arrow_circle_right),
-                        onPressed: model.next,
+                        onPressed: model.isSwitching ? null : model.next,
                       ),
                     ),
                   ),
@@ -85,17 +86,22 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
               ),
             ),
             const SizedBox(height: 12),
-            Wrap(
-              runSpacing: 8,
-              spacing: 8,
-              children: [
-                for (final tag in model.allTags)
-                  FilterChip(
-                    label: Text(tag.name),
-                    onSelected: (value) => model.toggleTag(tag, isSelected: value),
-                    selected: model.tags.contains(tag),
-                  ),
-              ],
+            ExpansionTile(
+             title: const Text("Tags"),
+             children: [
+                Wrap(
+                  runSpacing: 8,
+                  spacing: 8,
+                  children: [
+                    for (final tag in model.allTags)
+                      FilterChip(
+                        label: Text(tag.name),
+                        onSelected: (value) => model.toggleTag(tag, isSelected: value),
+                        selected: model.tags.contains(tag),
+                      ),
+                  ],
+                ),
+             ],
             ),
             const SizedBox(height: 12),
           ],

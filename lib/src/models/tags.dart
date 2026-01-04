@@ -8,6 +8,9 @@ class TagsModel extends DataModel {
   TagsModel(this.album);
 
   Set<Tag> tags = {};
+  List<Tag> get sorted => tags.toList().sorted(
+    (a, b) => a.name.compareTo(b.name),
+  );
 
   @override
   Future<void> init() async {

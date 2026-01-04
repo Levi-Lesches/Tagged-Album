@@ -1,3 +1,6 @@
+// Used as a catch all
+// ignore_for_file: avoid_catches_without_on_clauses
+
 import "dart:io";
 
 import "package:album/data.dart";
@@ -18,6 +21,7 @@ class AlbumModel extends ViewModel {
 
   final Album album;
   final TagsModel tagsModel;
+  final List<ChewieController> allVideoControllers = [];
   final Map<MediaFile, ChewieController> videoControllers = {};
   late final tagEditor = TextEditor(tagsModel.createTag);
 
@@ -29,6 +33,18 @@ class AlbumModel extends ViewModel {
   Set<Tag> query = {};
   Set<Tag> negatedQuery = {};
   List<MediaFile> media = [];
+
+  void registerVideo(ChewieController controller) => allVideoControllers.add(controller);
+  Future<void> disposeVideos() async {
+    for (final controller in allVideoControllers) {
+      try {
+        await controller.pause();
+        controller.dispose();
+      } catch (error) {
+        continue;
+      }
+    }
+  }
 
   Pagination page = Pagination(limit: limit);
   int minRating = 0;

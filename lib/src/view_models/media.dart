@@ -40,7 +40,7 @@ class MediaViewModel extends ViewModel {
   bool get isVideo => services.files.isVideo(media);
   File get file => services.files.find(media);
 
-  Set<Tag> get allTags => albumModel.allTags;
+  List<Tag> get allTags => albumModel.tagsModel.sorted;
   Set<Tag> tags = {};
 
   Future<void> prev() async {
@@ -75,14 +75,28 @@ class MediaViewModel extends ViewModel {
     notifyListeners();
   }
 
+  bool isSwitching = false;
   Future<void> update() async {
+    if (isSwitching) return;
+    isSwitching = true;
     zoomController.value = Matrix4.identity();
-    await videoController?.pause();
-    videoController?.dispose();
+    if (videoController != null) {
+      await videoController!.pause();
+      videoController!.dispose();
+    }
     videoController = isVideo ? buildVideoController() : null;
+    // if (videoController != null) {
+      // albumModel.registerVideo(videoController!);
+    // }
     tags = await services.database.getTagsForMedia(media);
     gallery[index] = await services.database.getMedia(media.filename);
     notifyListeners();
+    if (isVideo) {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await videoController?.videoPlayerController.initialize();
+      await videoController?.play();
+    }
+    isSwitching = false;
   }
 
   Future<void> updateRating(double value) async {
@@ -98,8 +112,7 @@ class MediaViewModel extends ViewModel {
 
   ChewieController buildVideoController() => ChewieController(
     videoPlayerController: VideoPlayerController.file(file),
-    autoInitialize: true,
-    autoPlay: true,
+    // autoPlay: true,
     looping: true,
     bufferingBuilder: (context) => const CircularProgressIndicator(),
     zoomAndPan: true,

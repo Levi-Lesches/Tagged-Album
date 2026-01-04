@@ -3,13 +3,11 @@ import "dart:io";
 import "package:album/data.dart";
 import "package:album/services.dart";
 import "package:file_picker/file_picker.dart";
-import "package:file_selector/file_selector.dart";
 import "package:mime/mime.dart";
 import "package:path_provider/path_provider.dart";
 import "package:uuid/uuid.dart";
 
 import "service.dart";
-
 
 class FilesService extends Service {
   late final Directory dir;
@@ -36,13 +34,17 @@ class FilesService extends Service {
   File find(MediaFile media) => File(dir / media.filename);
 
   Future<File?> pickSaveFile() async {
-    final result = await getSaveLocation(
-      canCreateDirectories: true,
-      confirmButtonText: "Save",
-      suggestedName: "export.zip",
+    final result = await FilePicker.platform.getDirectoryPath(
+      // allowedExtensions: ["zip"],
+      // fileName: "export.zip",
+      dialogTitle: "Export to",
+      // canCreateDirectories: true,
+      // confirmButtonText: "Save",
+      // suggestedName: "export.zip",
     );
     if (result == null) return null;
-    return File(result.path);
+    final resultDir = Directory(result);
+    return File(resultDir / "export.zip");
   }
 
   File get dbFile => File(dir / "db.sql");
