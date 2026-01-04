@@ -38,7 +38,8 @@ extension ListUtils<E> on List<E> {
 List<int> range(int n) => List.generate(n, (i) => i);
 
 extension FileUtils on File {
-  String get extension => uri.pathSegments.last.split(".").last;
+  String get filename => uri.pathSegments.last;
+  String get extension => filename.split(".").last;
 }
 
 extension DirUtils on Directory {

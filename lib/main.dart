@@ -8,14 +8,15 @@ import "package:album/pages.dart";
 import "package:album/services.dart";
 import "package:video_player_media_kit/video_player_media_kit.dart";
 
-Future<void> main() async {
+void main() => runZonedGuarded(() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await services.init();
   await models.init();
   await models.initFromOthers();
   if (!kDebugMode) VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
-  runZonedGuarded(
-    () => runApp(const AlbumApp()),
-    (error, stack) {
+  runApp(const AlbumApp());
+},
+(error, stack) {
       if (error.toString().contains("init() has not been implemented")) {
         // ignore
       } else {
@@ -23,7 +24,7 @@ Future<void> main() async {
       }
     },
   );
-}
+
 
 /// The main app widget.
 class AlbumApp extends StatelessWidget {

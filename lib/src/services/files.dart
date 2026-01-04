@@ -2,6 +2,7 @@ import "dart:io";
 
 import "package:album/data.dart";
 import "package:album/services.dart";
+import "package:file_selector/file_selector.dart";
 import "package:mime/mime.dart";
 import "package:path_provider/path_provider.dart";
 import "package:uuid/uuid.dart";
@@ -32,4 +33,23 @@ class FilesService extends Service {
     ?.startsWith("video") ?? false;
 
   File find(MediaFile media) => File(dir / media.filename);
+
+  Future<File?> pickSaveFile() async {
+    final result = await getSaveLocation(
+      canCreateDirectories: true,
+      confirmButtonText: "Save",
+      suggestedName: "export.zip",
+    );
+    if (result == null) return null;
+    return File(result.path);
+  }
+
+
+  File get dbFile => File(dir / "db.sql");
+
+  Future<File?> pickFile() async {
+    final xFile = await openFile(confirmButtonText: "Open");
+    if (xFile == null) return null;
+    return File(xFile.path);
+  }
 }

@@ -1,6 +1,5 @@
-import "dart:io";
-
 import "package:album/data.dart";
+import "package:album/services.dart";
 import "package:drift/drift.dart";
 import "package:drift/native.dart";
 
@@ -14,8 +13,8 @@ part "database.g.dart";
 class AlbumDatabase extends _$AlbumDatabase {
   AlbumDatabase(String name) : super(_openDatabase(name));
 
-  static QueryExecutor _openDatabase(String name) => NativeDatabase(
-    File(name),
+  static QueryExecutor _openDatabase(String name) => LazyDatabase(
+    () => NativeDatabase(services.files.dbFile),
     // logStatements: true,
     // name: "album",
   );
