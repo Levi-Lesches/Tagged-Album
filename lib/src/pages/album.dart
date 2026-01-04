@@ -84,6 +84,9 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
     ),
     body: Column(
       children: [
+        if (model.uploadProgress case final double value)
+          LinearProgressIndicator(value: value),
+        const SizedBox(height: 12),
         if (model.isBulkAdding) Padding(
           padding: const EdgeInsets.all(8),
           child: Row(

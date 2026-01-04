@@ -25,8 +25,8 @@ class FilesService extends Service {
     return Filename(filename);
   }
 
-  Future<void> deleteFile(Filename filename) =>
-    File(dir / filename.filename).delete();
+  Future<void> deleteFile(MediaFile file) =>
+    File(dir / file.filename).delete();
 
   bool isVideo(MediaFile media) => lookupMimeType(dir / media.filename)
     ?.startsWith("video") ?? false;

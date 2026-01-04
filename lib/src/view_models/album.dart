@@ -110,28 +110,39 @@ class AlbumModel extends ViewModel {
     );
     if (path == null) return;
     final dir = Directory(path);
-    await for (final file in dir.list()) {
+    final files = await dir.list().toList();
+    for (final (index, file) in files.indexed) {
       if (file is! File) continue;
+      uploadProgress = index / files.length;
+      notifyListeners();
       await copyFile(file);
     }
+    uploadProgress = null;
+    notifyListeners();
     await search();
   }
 
+  double? uploadProgress;
   Future<void> uploadFiles() async {
     final files = await openFiles(
       confirmButtonText: "Add",
     );
     if (files.isEmpty) return;
-    for (final xFile in files) {
+    for (final (index, xFile) in files.indexed) {
       final file = File(xFile.path);
+      uploadProgress = index / files.length;
+      notifyListeners();
       await copyFile(file);
     }
+    uploadProgress = null;
+    notifyListeners();
     await search();
   }
 
   Future<void> deleteMedia(int index) async {
     final file = media.removeAt(index);
     await services.database.deleteMedia(file);
+    await services.files.deleteFile(file);
     notifyListeners();
   }
 

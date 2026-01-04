@@ -28,6 +28,15 @@ extension MediaUtils on AlbumDatabase {
   Future<void> updateMedia(Filename filename, MediaFile value) =>
     managers.mediaFiles.replace(value);
 
+  Future<List<MediaFile>> getAllMedia(AlbumID albumID, Pagination page) => queryMedia(
+    albumID: albumID,
+    includeUnrated: true,
+    minRating: 0,
+    notTags: {},
+    tags: {},
+    page: page,
+  );
+
   Future<List<MediaFile>> queryMedia({
     required AlbumID albumID,
     required Set<TagID> tags,

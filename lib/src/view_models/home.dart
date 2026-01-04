@@ -23,5 +23,10 @@ class HomeModel extends ViewModel {
   Future<void> openAlbum(Album album) async =>
     router.goNamed(Routes.album, extra: album);
 
+  Future<void> deleteAlbum(Album album) async {
+
+    await models.albums.deleteAlbum(album);
+  }
+
   final TextEditor editor = TextEditor(models.albums.createAlbum);
 }

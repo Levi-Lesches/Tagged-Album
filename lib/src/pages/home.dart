@@ -13,9 +13,18 @@ class HomePage extends ReactiveWidget<HomeModel> {
     body: ListView(
       children: [
         for (final album in model.albums)
-          ListTile(
-            title: Text(album.name),
-            onTap: () => model.openAlbum(album),
+          MenuAnchor(
+            builder: (context, controller, child) => ListTile(
+              title: Text(album.name),
+              onTap: () => model.openAlbum(album),
+              onLongPress: controller.open,
+            ),
+            menuChildren: [
+              MenuItemButton(
+                onPressed: () => model.deleteAlbum(album),
+                child: const Text("Delete"),
+              ),
+            ],
           ),
         if (model.editor.isEditing)
           CreateTextField(

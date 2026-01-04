@@ -1,4 +1,5 @@
 import "package:album/services.dart";
+import "package:drift_pagination/drift_pagination.dart";
 
 import "model.dart";
 
@@ -23,6 +24,11 @@ class AlbumsModel extends DataModel {
   }
 
   Future<void> deleteAlbum(Album album) async {
+    final page = Pagination(limit: 100000000);
+    final allMedia = await services.database.getAllMedia(album.id, page);
+    for (final media in allMedia) {
+      await services.files.deleteFile(media);
+    }
     await services.database.deleteAlbum(album);
     albums.remove(album);
     notifyListeners();
