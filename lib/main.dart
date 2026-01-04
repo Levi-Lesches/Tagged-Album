@@ -36,6 +36,10 @@ class AlbumApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
+      colorScheme: ColorScheme.dark(
+        surface: const Color(0xff101010),
+        secondary: Colors.blue.shade800,
+      ),
     ),
     routerConfig: router,
   );

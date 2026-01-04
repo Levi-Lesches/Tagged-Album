@@ -67,6 +67,7 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
               ],
             ),
           ),
+          const SizedBox(height: 12),
           Wrap(
             runSpacing: 8,
             spacing: 8,

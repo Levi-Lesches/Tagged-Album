@@ -155,10 +155,11 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
         const SizedBox(height: 16),
         Expanded(
           child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, mainAxisSpacing: 8, crossAxisSpacing: 8),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8, mainAxisSpacing: 8, crossAxisSpacing: 8),
             itemBuilder: (context, index) {
               final file = services.files.find(model.media[index]);
               final child = Stack(
+                alignment: Alignment.center,
                 children: [
                   getThumbnail(model.media[index], file),
                   Positioned(
@@ -173,7 +174,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               );
               return Material(
                 shape: model.bulkMedia.contains(model.media[index])
-                  ? BoxBorder.all(width: 5) : null,
+                  ? BoxBorder.all(width: 5, color: Colors.blueGrey) : null,
                 elevation: 8,
                 child: MenuAnchor(
                   builder: (context, controller, _) => InkWell(

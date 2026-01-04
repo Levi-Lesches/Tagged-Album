@@ -1,6 +1,8 @@
 /// Defines and manages the different services used by the app.
 library;
 
+import "package:album/src/services/auth.dart";
+
 import "src/services/service.dart";
 import "";
 
@@ -15,9 +17,10 @@ class Services extends Service {
   // Define your services here
   final database = AlbumDatabase("db.sql");
   final files = FilesService();
+  final auth = AuthService();
 
 	/// The different services to initialize, in this order.
-	List<Service> get services => [files];
+	List<Service> get services => [files, auth];
 
 	@override
 	Future<void> init() async {

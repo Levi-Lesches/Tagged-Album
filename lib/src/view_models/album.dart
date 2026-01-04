@@ -165,6 +165,7 @@ class AlbumModel extends ViewModel {
   Set<MediaFile> bulkMedia = {};
   Future<void> bulkAdd(Tag tag) async {
     await clearSearch();
+    bulkAdding = tag;
     negatedQuery = {tag};
     await search();
     notifyListeners();
