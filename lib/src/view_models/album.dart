@@ -4,30 +4,32 @@ import "package:album/data.dart";
 import "package:album/models.dart";
 import "package:album/services.dart";
 import "package:album/widgets.dart";
-import "package:drift_pagination/drift_pagination.dart";
 
+import "package:drift_pagination/drift_pagination.dart";
 import "package:file_selector/file_selector.dart";
-import "package:flutter/material.dart" show SearchController;
 
 import "view_model.dart";
 
 /// The view model for the home page.
 class AlbumModel extends ViewModel {
+  static int limit = 100;
+
   final Album album;
   final TagsModel tagsModel;
-  final searchController = SearchController();
+  late final tagEditor = TextEditor(tagsModel.createTag);
 
   AlbumModel(this.album) :
     tagsModel = TagsModel(album);
 
   Set<Tag> get allTags => tagsModel.tags;
-  String get lastWord => searchController.text.lastWord;
-  late final tagEditor = TextEditor(tagsModel.createTag);
+
   Set<Tag> query = {};
   Set<Tag> negatedQuery = {};
-
   List<MediaFile> media = [];
-  static int limit = 100;
+
+  Pagination page = Pagination(limit: limit);
+  int minRating = 0;
+  bool includeUnrated = true;
 
   @override
   Future<void> init() async {
@@ -50,21 +52,12 @@ class AlbumModel extends ViewModel {
   }
 
   Future<void> showUntagged() async {
-    query.clear();
-    negatedQuery.clear();
+    await clearSearch();
     negatedQuery.addAll(allTags);
     await search();
   }
 
-  void closeSuggestions() {
-    if (searchController.isAttached && searchController.isOpen) {
-      searchController.closeView(searchController.text);
-    }
-  }
-
-  Pagination page = Pagination(limit: limit);
   Future<void> search() async {
-    closeSuggestions();
     page = Pagination(limit: limit);
     media.clear();
     media.addAll(await _search());
@@ -74,12 +67,22 @@ class AlbumModel extends ViewModel {
   Future<void> clearSearch() async {
     query.clear();
     negatedQuery.clear();
+    minRating = 0;
+    includeUnrated = true;
     await search();
   }
 
-  Future<bool> hasNegatedTag(MediaFile media) async {
-    final tags = await services.database.getTagsForMedia(media);
-    return negatedQuery.any(tags.contains);
+  Future<void> updateMinRating(double value) async {
+    minRating = value.toInt();
+    notifyListeners();
+    await search();
+  }
+
+  Future<void> updateUnrated(bool? value) async {
+    if (value == null) return;
+    includeUnrated = value;
+    notifyListeners();
+    await search();
   }
 
   Future<Iterable<MediaFile>> _search() async {
@@ -89,7 +92,8 @@ class AlbumModel extends ViewModel {
       albumID: album.id,
       tags: tagIDs,
       notTags: notTagIDs,
-      minRating: null,
+      minRating: minRating,
+      includeUnrated: includeUnrated,
       page: page,
     );
   }
@@ -125,22 +129,9 @@ class AlbumModel extends ViewModel {
     await search();
   }
 
-  File getFile(int index) => File(services.files.dir / media[index].filename);
-
   Future<void> deleteMedia(int index) async {
     final file = media.removeAt(index);
     await services.database.deleteMedia(file);
-    notifyListeners();
-  }
-
-  Iterable<Tag> get suggestedTags => allTags
-    .where((tag) => tag.name.contains(lastWord));
-
-  void updateSearchTag(Tag tag) {
-    closeSuggestions();
-    final parts = searchController.text.split(" ");
-    parts[parts.length - 1] = tag.name;
-    searchController.text = "${parts.join(" ")} ";
     notifyListeners();
   }
 
@@ -154,12 +145,9 @@ class AlbumModel extends ViewModel {
   bool get isBulkAdding => bulkAdding != null;
   Set<MediaFile> bulkMedia = {};
   Future<void> bulkAdd(Tag tag) async {
-    query.clear();
+    await clearSearch();
     negatedQuery = {tag};
-    bulkAdding = tag;
-    bulkMedia.clear();
-    media.clear();
-    media.addAll(await _search());
+    await search();
     notifyListeners();
   }
 

@@ -36,6 +36,7 @@ void main() => test("Tag matching", () async {
     notTags: {},
     page: page,
     minRating: 0,
+    includeUnrated: true,
   );
   expect(both.length, 2);
 });

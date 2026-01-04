@@ -32,12 +32,15 @@ extension MediaUtils on AlbumDatabase {
     required AlbumID albumID,
     required Set<TagID> tags,
     required Set<TagID> notTags,
-    required int? minRating,
+    required int minRating,
+    required bool includeUnrated,
     required Pagination page,
   }) async {
     final query = select(mediaFiles)
       ..where((item) => item.albumID.equals(albumID));
-    if (minRating != null) {
+    if (includeUnrated) {
+      query.where((item) => item.rating.isNull() | item.rating.isBiggerThanValue(minRating));
+    } else {
       query.where((item) => item.rating.isBiggerOrEqualValue(minRating));
     }
     for (final tagID in tags) {

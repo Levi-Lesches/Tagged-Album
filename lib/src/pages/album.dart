@@ -117,6 +117,28 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            RatingBar(
+              onRatingUpdate: model.updateMinRating,
+              ratingWidget: ratingBar,
+              initialRating: model.minRating.toDouble(),
+              itemSize: 36,
+            ),
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 250,
+              child: CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text("Include unrated"),
+                value: model.includeUnrated,
+                onChanged: model.updateUnrated,
+              ),
+            ),
+          ],
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: CreateTextField(editor: model.tagEditor, hint: "New tag"),
@@ -127,7 +149,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
           child: GridView.builder(
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, mainAxisSpacing: 8, crossAxisSpacing: 8),
             itemBuilder: (context, index) {
-              final file = model.getFile(index);
+              final file = services.files.find(model.media[index]);
               final child = Stack(
                 children: [
                   getThumbnail(model.media[index], file),
