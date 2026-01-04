@@ -1,3 +1,5 @@
+import "dart:async";
+
 import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 
@@ -11,7 +13,16 @@ Future<void> main() async {
   await models.init();
   await models.initFromOthers();
   if (!kDebugMode) VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
-  runApp(const AlbumApp());
+  runZonedGuarded(
+    () => runApp(const AlbumApp()),
+    (error, stack) {
+      if (error.toString().contains("init() has not been implemented")) {
+        // ignore
+      } else {
+        Error.throwWithStackTrace(error, stack);
+      }
+    },
+  );
 }
 
 /// The main app widget.
@@ -22,6 +33,7 @@ class AlbumApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: "Flutter Demo",
+    debugShowCheckedModeBanner: false,
     theme: ThemeData(
       useMaterial3: true,
     ),

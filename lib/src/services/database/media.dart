@@ -8,34 +8,6 @@ extension MediaUtils on AlbumDatabase {
   Future<MediaFile> createMedia(Album album, Filename filename) => managers.mediaFiles
       .createReturning((o) => o(albumID: album.id, filename: filename));
 
-  Future<List<MediaFile>> getMediaWithTags(Set<TagID> tags, Pagination page) async {
-    if (tags.isEmpty) throw ArgumentError("Cannot filter by an empty set");
-    final numTags = taggedItems.tagID.count();
-    final query = select(taggedItems)
-      ..where((item) => item.tagID.isIn(tags));
-    final query2 = query.join([
-      innerJoin(mediaFiles, mediaFiles.filename.equalsExp(taggedItems.filename)),
-    ]);
-    query2
-      ..addColumns([numTags])
-      ..groupBy([mediaFiles.filename])
-      ..orderBy([OrderingTerm.desc(mediaFiles.createdAt)]);
-    final query3 = query2.paginate((row) => row, page);
-    return [
-      for (final item in await query3.get())
-        if (item.read(numTags) == tags.length)
-          item.readTable(mediaFiles),
-    ];
-  }
-
-  Future<List<MediaFile>> getMedia(Album album, {required int limit, required Pagination page}) async {
-    final query = select(mediaFiles)
-      ..where((file) => file.albumID.equals(album.id))
-      ..orderBy([(file) => OrderingTerm.desc(file.createdAt)]);
-    final query2 = query.paginate(page);
-    return (await query2.get()).items;
-  }
-
   Future<void> deleteMedia(MediaFile file) => managers.mediaFiles
     .filter((f) => f.filename(file.filename)).delete();
 
@@ -50,13 +22,21 @@ extension MediaUtils on AlbumDatabase {
     };
   }
 
-  Future<List<MediaFile>> getMediaWithoutTag(Tag tag, Pagination page) async {
-    final mediaWithTagQuery = selectOnly(taggedItems)
-      ..addColumns([taggedItems.filename])
-      ..where(taggedItems.tagID.equals(tag.id));
-    final mediaWithoutTagQuery = select(mediaFiles)
-      ..where((file) => file.albumID.equals(tag.albumID))
-      ..where((file) => file.filename.isNotInQuery(mediaWithTagQuery));
-    return mediaWithoutTagQuery.paginate(page).get();
+  Future<List<MediaFile>> queryMedia(AlbumID albumID, Set<TagID> tags, Set<TagID> notTags, Pagination page) async {
+    final query1 = select(mediaFiles)
+      ..where((item) => item.albumID.equals(albumID));
+    for (final tagID in tags) {
+      final hasTag = select(taggedItems)
+        ..where((item) => item.tagID.equals(tagID))
+        ..where((item) => item.filename.equalsExp(mediaFiles.filename));
+      query1.where((item) => existsQuery(hasTag));
+    }
+    for (final tagID in notTags) {
+      final hasTag = select(taggedItems)
+        ..where((item) => item.tagID.equals(tagID))
+        ..where((item) => item.filename.equalsExp(mediaFiles.filename));
+      query1.where((item) => notExistsQuery(hasTag));
+    }
+    return query1.paginate(page).get();
   }
 }

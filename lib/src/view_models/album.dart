@@ -24,14 +24,11 @@ class AlbumModel extends ViewModel {
   String get lastWord => searchController.text.lastWord;
   late final tagEditor = TextEditor(tagsModel.createTag);
   Set<Tag> query = {};
-  // Set<Tag> get query => searchController.text
-  //   .split(" ")
-  //   .map(tagsModel.find)
-  //   .nonNulls
-  //   .toSet();
+  Set<Tag> negatedQuery = {};
 
   List<MediaFile> media = [];
   static int limit = 100;
+  bool viewUntagged = false;
 
   @override
   Future<void> init() async {
@@ -41,8 +38,23 @@ class AlbumModel extends ViewModel {
   }
 
   Future<void> toggleTag(Tag tag) async {
-    query.toggle(tag);
+    viewUntagged = false;
+    if (query.contains(tag)) {
+      query.remove(tag);
+      negatedQuery.add(tag);
+    } else if (negatedQuery.contains(tag)) {
+      negatedQuery.remove(tag);
+    } else {
+      query.add(tag);
+    }
     notifyListeners();
+    await search();
+  }
+
+  Future<void> showUntagged() async {
+    query.clear();
+    negatedQuery.clear();
+    viewUntagged = true;
     await search();
   }
 
@@ -62,17 +74,29 @@ class AlbumModel extends ViewModel {
   }
 
   Future<void> clearSearch() async {
-    searchController.clear();
+    viewUntagged = false;
+    query.clear();
+    negatedQuery.clear();
     await search();
   }
 
-  Future<List<MediaFile>> _search() {
-    if (bulkAdding case final Tag tag) {
-      return services.database.getMediaWithoutTag(tag, page);
+  Future<bool> hasNegatedTag(MediaFile media) async {
+    final tags = await services.database.getTagsForMedia(media);
+    return negatedQuery.any(tags.contains);
+  }
+
+  Future<Iterable<MediaFile>> _search() async {
+    if (viewUntagged) {
+      final tagIDs = {for (final tag in allTags) tag.id };
+      return services.database.queryMedia(album.id, {}, tagIDs, page);
+    } else if (bulkAdding case final Tag tag) {
+      return services.database.queryMedia(album.id, {}, {tag.id}, page);
     } else if (query.isEmpty) {
-      return services.database.getMedia(album, limit: limit, page: page);
+      return services.database.queryMedia(album.id, {}, {}, page);
     } else {
-      return services.database.getMediaWithTags({for (final tag in query) tag.id }, page);
+      final tagIDs = {for (final tag in query) tag.id };
+      final notTagIDs = {for (final tag in negatedQuery) tag.id };
+      return services.database.queryMedia(album.id, tagIDs, notTagIDs, page);
     }
   }
 

@@ -27,6 +27,12 @@ extension ListUtils<E> on List<E> {
       yield (i, this[i]);
     }
   }
+
+  Future<List<E>> whereNotAsync(Future<bool> Function(E) func) async => [
+    for (final element in this)
+      if (!await func(element))
+        element,
+  ];
 }
 
 extension FileUtils on File {
