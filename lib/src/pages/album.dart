@@ -7,6 +7,7 @@ import "package:flutter/material.dart";
 
 import "package:album/view_models.dart";
 import "package:album/widgets.dart";
+import "package:flutter_rating_bar/flutter_rating_bar.dart";
 import "package:video_player/video_player.dart";
 
 /// The home page.
@@ -127,7 +128,19 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 5, mainAxisSpacing: 8, crossAxisSpacing: 8),
             itemBuilder: (context, index) {
               final file = model.getFile(index);
-              final child = getThumbnail(model.media[index], file);
+              final child = Stack(
+                children: [
+                  getThumbnail(model.media[index], file),
+                  Positioned(
+                    bottom: 10, right: 10,
+                    child: RatingBarIndicator(
+                      itemBuilder: (context, index) => const Icon(Icons.star, color: Colors.amber,),
+                      rating: (model.media[index].rating ?? 0).toDouble(),
+                      itemSize: 16,
+                    ),
+                  ),
+                ],
+              );
               return Material(
                 shape: model.bulkMedia.contains(model.media[index])
                   ? BoxBorder.all(width: 5) : null,

@@ -3,7 +3,6 @@ import "dart:io";
 import "package:album/data.dart";
 import "package:drift/drift.dart";
 import "package:drift/native.dart";
-// import "package:drift_flutter/drift_flutter.dart";
 
 export "database/albums.dart";
 export "database/media.dart";
@@ -22,5 +21,15 @@ class AlbumDatabase extends _$AlbumDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(mediaFiles, mediaFiles.rating);
+      }
+    },
+  );
+
+  @override
+  int get schemaVersion => 2;
 }

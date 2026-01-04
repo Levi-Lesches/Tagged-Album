@@ -209,8 +209,13 @@ class $MediaFilesTable extends MediaFiles
               defaultConstraints:
                   GeneratedColumn.constraintIsAlways('REFERENCES albums (id)'))
           .withConverter<AlbumID>($MediaFilesTable.$converteralbumID);
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
   @override
-  List<GeneratedColumn> get $columns => [filename, createdAt, albumID];
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+      'rating', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  @override
+  List<GeneratedColumn> get $columns => [filename, createdAt, albumID, rating];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -224,6 +229,10 @@ class $MediaFilesTable extends MediaFiles
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    }
+    if (data.containsKey('rating')) {
+      context.handle(_ratingMeta,
+          rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta));
     }
     return context;
   }
@@ -242,6 +251,8 @@ class $MediaFilesTable extends MediaFiles
       albumID: $MediaFilesTable.$converteralbumID.fromSql(attachedDatabase
           .typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}album_i_d'])!),
+      rating: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}rating']),
     );
   }
 
@@ -260,8 +271,12 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
   final Filename filename;
   final DateTime createdAt;
   final AlbumID albumID;
+  final int? rating;
   const MediaFile(
-      {required this.filename, required this.createdAt, required this.albumID});
+      {required this.filename,
+      required this.createdAt,
+      required this.albumID,
+      this.rating});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -274,6 +289,9 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       map['album_i_d'] =
           Variable<int>($MediaFilesTable.$converteralbumID.toSql(albumID));
     }
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<int>(rating);
+    }
     return map;
   }
 
@@ -282,6 +300,8 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       filename: Value(filename),
       createdAt: Value(createdAt),
       albumID: Value(albumID),
+      rating:
+          rating == null && nullToAbsent ? const Value.absent() : Value(rating),
     );
   }
 
@@ -294,6 +314,7 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       albumID: $MediaFilesTable.$converteralbumID
           .fromJson(serializer.fromJson<int>(json['albumID'])),
+      rating: serializer.fromJson<int?>(json['rating']),
     );
   }
   @override
@@ -305,21 +326,27 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'albumID': serializer
           .toJson<int>($MediaFilesTable.$converteralbumID.toJson(albumID)),
+      'rating': serializer.toJson<int?>(rating),
     };
   }
 
   MediaFile copyWith(
-          {Filename? filename, DateTime? createdAt, AlbumID? albumID}) =>
+          {Filename? filename,
+          DateTime? createdAt,
+          AlbumID? albumID,
+          Value<int?> rating = const Value.absent()}) =>
       MediaFile(
         filename: filename ?? this.filename,
         createdAt: createdAt ?? this.createdAt,
         albumID: albumID ?? this.albumID,
+        rating: rating.present ? rating.value : this.rating,
       );
   MediaFile copyWithCompanion(MediaFilesCompanion data) {
     return MediaFile(
       filename: data.filename.present ? data.filename.value : this.filename,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       albumID: data.albumID.present ? data.albumID.value : this.albumID,
+      rating: data.rating.present ? data.rating.value : this.rating,
     );
   }
 
@@ -328,37 +355,42 @@ class MediaFile extends DataClass implements Insertable<MediaFile> {
     return (StringBuffer('MediaFile(')
           ..write('filename: $filename, ')
           ..write('createdAt: $createdAt, ')
-          ..write('albumID: $albumID')
+          ..write('albumID: $albumID, ')
+          ..write('rating: $rating')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(filename, createdAt, albumID);
+  int get hashCode => Object.hash(filename, createdAt, albumID, rating);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is MediaFile &&
           other.filename == this.filename &&
           other.createdAt == this.createdAt &&
-          other.albumID == this.albumID);
+          other.albumID == this.albumID &&
+          other.rating == this.rating);
 }
 
 class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
   final Value<Filename> filename;
   final Value<DateTime> createdAt;
   final Value<AlbumID> albumID;
+  final Value<int?> rating;
   final Value<int> rowid;
   const MediaFilesCompanion({
     this.filename = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.albumID = const Value.absent(),
+    this.rating = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MediaFilesCompanion.insert({
     required Filename filename,
     this.createdAt = const Value.absent(),
     required AlbumID albumID,
+    this.rating = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : filename = Value(filename),
         albumID = Value(albumID);
@@ -366,12 +398,14 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
     Expression<String>? filename,
     Expression<DateTime>? createdAt,
     Expression<int>? albumID,
+    Expression<int>? rating,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (filename != null) 'filename': filename,
       if (createdAt != null) 'created_at': createdAt,
       if (albumID != null) 'album_i_d': albumID,
+      if (rating != null) 'rating': rating,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -380,11 +414,13 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
       {Value<Filename>? filename,
       Value<DateTime>? createdAt,
       Value<AlbumID>? albumID,
+      Value<int?>? rating,
       Value<int>? rowid}) {
     return MediaFilesCompanion(
       filename: filename ?? this.filename,
       createdAt: createdAt ?? this.createdAt,
       albumID: albumID ?? this.albumID,
+      rating: rating ?? this.rating,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -403,6 +439,9 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
       map['album_i_d'] = Variable<int>(
           $MediaFilesTable.$converteralbumID.toSql(albumID.value));
     }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -415,6 +454,7 @@ class MediaFilesCompanion extends UpdateCompanion<MediaFile> {
           ..write('filename: $filename, ')
           ..write('createdAt: $createdAt, ')
           ..write('albumID: $albumID, ')
+          ..write('rating: $rating, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1244,12 +1284,14 @@ typedef $$MediaFilesTableCreateCompanionBuilder = MediaFilesCompanion Function({
   required Filename filename,
   Value<DateTime> createdAt,
   required AlbumID albumID,
+  Value<int?> rating,
   Value<int> rowid,
 });
 typedef $$MediaFilesTableUpdateCompanionBuilder = MediaFilesCompanion Function({
   Value<Filename> filename,
   Value<DateTime> createdAt,
   Value<AlbumID> albumID,
+  Value<int?> rating,
   Value<int> rowid,
 });
 
@@ -1304,6 +1346,9 @@ class $$MediaFilesTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get rating => $composableBuilder(
+      column: $table.rating, builder: (column) => ColumnFilters(column));
 
   $$AlbumsTableFilterComposer get albumID {
     final $$AlbumsTableFilterComposer composer = $composerBuilder(
@@ -1362,6 +1407,9 @@ class $$MediaFilesTableOrderingComposer
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get rating => $composableBuilder(
+      column: $table.rating, builder: (column) => ColumnOrderings(column));
+
   $$AlbumsTableOrderingComposer get albumID {
     final $$AlbumsTableOrderingComposer composer = $composerBuilder(
         composer: this,
@@ -1397,6 +1445,9 @@ class $$MediaFilesTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
 
   $$AlbumsTableAnnotationComposer get albumID {
     final $$AlbumsTableAnnotationComposer composer = $composerBuilder(
@@ -1466,24 +1517,28 @@ class $$MediaFilesTableTableManager extends RootTableManager<
             Value<Filename> filename = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<AlbumID> albumID = const Value.absent(),
+            Value<int?> rating = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               MediaFilesCompanion(
             filename: filename,
             createdAt: createdAt,
             albumID: albumID,
+            rating: rating,
             rowid: rowid,
           ),
           createCompanionCallback: ({
             required Filename filename,
             Value<DateTime> createdAt = const Value.absent(),
             required AlbumID albumID,
+            Value<int?> rating = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
               MediaFilesCompanion.insert(
             filename: filename,
             createdAt: createdAt,
             albumID: albumID,
+            rating: rating,
             rowid: rowid,
           ),
           withReferenceMapper: (p0) => p0

@@ -17,4 +17,7 @@ class MediaFiles extends Table {
   IntColumn get albumID => integer()
     .references(Albums, #id)
     .map(TypeConverter.extensionType<AlbumID, int>())();
+
+  IntColumn get rating => integer()
+    .nullable()();
 }

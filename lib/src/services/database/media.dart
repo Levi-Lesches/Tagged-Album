@@ -8,6 +8,9 @@ extension MediaUtils on AlbumDatabase {
   Future<MediaFile> createMedia(Album album, Filename filename) => managers.mediaFiles
       .createReturning((o) => o(albumID: album.id, filename: filename));
 
+  Future<MediaFile> getMedia(Filename filename) =>
+    managers.mediaFiles.filter((i) => i.filename(filename)).getSingle();
+
   Future<void> deleteMedia(MediaFile file) => managers.mediaFiles
     .filter((f) => f.filename(file.filename)).delete();
 
@@ -22,21 +25,33 @@ extension MediaUtils on AlbumDatabase {
     };
   }
 
-  Future<List<MediaFile>> queryMedia(AlbumID albumID, Set<TagID> tags, Set<TagID> notTags, Pagination page) async {
-    final query1 = select(mediaFiles)
+  Future<void> updateMedia(Filename filename, MediaFile value) =>
+    managers.mediaFiles.replace(value);
+
+  Future<List<MediaFile>> queryMedia({
+    required AlbumID albumID,
+    required Set<TagID> tags,
+    required Set<TagID> notTags,
+    required int? minRating,
+    required Pagination page,
+  }) async {
+    final query = select(mediaFiles)
       ..where((item) => item.albumID.equals(albumID));
+    if (minRating != null) {
+      query.where((item) => item.rating.isBiggerOrEqualValue(minRating));
+    }
     for (final tagID in tags) {
       final hasTag = select(taggedItems)
         ..where((item) => item.tagID.equals(tagID))
         ..where((item) => item.filename.equalsExp(mediaFiles.filename));
-      query1.where((item) => existsQuery(hasTag));
+      query.where((item) => existsQuery(hasTag));
     }
     for (final tagID in notTags) {
       final hasTag = select(taggedItems)
         ..where((item) => item.tagID.equals(tagID))
         ..where((item) => item.filename.equalsExp(mediaFiles.filename));
-      query1.where((item) => notExistsQuery(hasTag));
+      query.where((item) => notExistsQuery(hasTag));
     }
-    return query1.paginate(page).get();
+    return query.paginate(page).get();
   }
 }

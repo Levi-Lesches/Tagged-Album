@@ -5,8 +5,7 @@ import "package:chewie/chewie.dart";
 import "package:album/services.dart";
 import "package:album/view_models.dart";
 import "package:album/widgets.dart";
-
-import "tags_sheet.dart";
+import "package:flutter_rating_bar/flutter_rating_bar.dart";
 
 class MediaPage extends ReactiveWidget<MediaViewModel> {
   final MediaViewModel model;
@@ -22,52 +21,67 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
       const SingleActivator(LogicalKeyboardKey.arrowRight): model.next,
     },
     child: Scaffold(
-      appBar: AppBar(title: const Text("Media Gallery")),
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          Center(
-            child: model.isVideo
-              ? Chewie(controller: model.videoController!)
-              : InteractiveViewer(
-                maxScale: 5,
-                key: ValueKey(model.media),
-                child: Image.file(services.files.find(model.media)),
-              ),
-          ),
-          if (!model.isLeft) Align(
-            alignment: const Alignment(-0.95, 0),
-            child: IconButton(
-              color: Colors.white,
-              iconSize: 48,
-              icon: const Icon(Icons.arrow_circle_left),
-              onPressed: model.prev,
-            ),
-          ),
-          if (!model.isRight) Align(
-            alignment: const Alignment(0.95, 0),
-            child: IconButton(
-              color: Colors.white,
-              iconSize: 48,
-              icon: const Icon(Icons.arrow_circle_right),
-              onPressed: model.next,
-            ),
+      appBar: AppBar(
+        title: const Text("Media Gallery"),
+        actions: [
+          RatingBar(
+            ratingWidget: ratingBar,
+            onRatingUpdate: model.updateRating,
+            initialRating: (model.media.rating ?? 0).toDouble(),
           ),
         ],
       ),
-      floatingActionButton: Builder(
-        builder: (context) => FloatingActionButton(
-            child: const Icon(Icons.label),
-            onPressed: () => pickLabels(context, model),
+      backgroundColor: Colors.black,
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Center(
+                  child: model.isVideo
+                    ? Chewie(controller: model.videoController!)
+                    : InteractiveViewer(
+                      maxScale: 5,
+                      key: ValueKey(model.media),
+                      child: Image.file(services.files.find(model.media)),
+                    ),
+                ),
+                if (!model.isLeft) Align(
+                  alignment: const Alignment(-0.95, 0),
+                  child: IconButton(
+                    color: Colors.white,
+                    iconSize: 48,
+                    icon: const Icon(Icons.arrow_circle_left),
+                    onPressed: model.prev,
+                  ),
+                ),
+                if (!model.isRight) Align(
+                  alignment: const Alignment(0.95, 0),
+                  child: IconButton(
+                    color: Colors.white,
+                    iconSize: 48,
+                    icon: const Icon(Icons.arrow_circle_right),
+                    onPressed: model.next,
+                  ),
+                ),
+              ],
+            ),
           ),
+          Wrap(
+            runSpacing: 8,
+            spacing: 8,
+            children: [
+              for (final tag in model.allTags)
+                FilterChip(
+                  label: Text(tag.name),
+                  onSelected: (value) => model.toggleTag(tag, isSelected: value),
+                  selected: model.tags.contains(tag),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
       ),
     ),
   );
-
-  Future<void> pickLabels(BuildContext context, MediaViewModel model) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      builder: (context) => TagsBottomSheet(model.media),
-    );
-  }
 }

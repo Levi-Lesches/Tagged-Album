@@ -1,4 +1,5 @@
 import "package:flutter/material.dart";
+import "package:flutter_rating_bar/flutter_rating_bar.dart";
 
 export "package:go_router/go_router.dart";
 
@@ -19,3 +20,9 @@ extension ContextUtils on BuildContext {
 	/// Formats a time according to the user's locale.
 	String formatTime(DateTime time) => MaterialLocalizations.of(this).formatTimeOfDay(TimeOfDay.fromDateTime(time));
 }
+
+RatingWidget ratingBar = RatingWidget(
+  empty: const Icon(Icons.star_border_outlined),
+  half: const Icon(Icons.star_half, color: Colors.amber),
+  full: const Icon(Icons.star, color: Colors.amber),
+);

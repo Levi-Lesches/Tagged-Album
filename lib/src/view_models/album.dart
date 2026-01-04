@@ -28,7 +28,6 @@ class AlbumModel extends ViewModel {
 
   List<MediaFile> media = [];
   static int limit = 100;
-  bool viewUntagged = false;
 
   @override
   Future<void> init() async {
@@ -38,7 +37,6 @@ class AlbumModel extends ViewModel {
   }
 
   Future<void> toggleTag(Tag tag) async {
-    viewUntagged = false;
     if (query.contains(tag)) {
       query.remove(tag);
       negatedQuery.add(tag);
@@ -54,7 +52,7 @@ class AlbumModel extends ViewModel {
   Future<void> showUntagged() async {
     query.clear();
     negatedQuery.clear();
-    viewUntagged = true;
+    negatedQuery.addAll(allTags);
     await search();
   }
 
@@ -74,7 +72,6 @@ class AlbumModel extends ViewModel {
   }
 
   Future<void> clearSearch() async {
-    viewUntagged = false;
     query.clear();
     negatedQuery.clear();
     await search();
@@ -86,18 +83,15 @@ class AlbumModel extends ViewModel {
   }
 
   Future<Iterable<MediaFile>> _search() async {
-    if (viewUntagged) {
-      final tagIDs = {for (final tag in allTags) tag.id };
-      return services.database.queryMedia(album.id, {}, tagIDs, page);
-    } else if (bulkAdding case final Tag tag) {
-      return services.database.queryMedia(album.id, {}, {tag.id}, page);
-    } else if (query.isEmpty) {
-      return services.database.queryMedia(album.id, {}, {}, page);
-    } else {
-      final tagIDs = {for (final tag in query) tag.id };
-      final notTagIDs = {for (final tag in negatedQuery) tag.id };
-      return services.database.queryMedia(album.id, tagIDs, notTagIDs, page);
-    }
+    final tagIDs = {for (final tag in query) tag.id };
+    final notTagIDs = {for (final tag in negatedQuery) tag.id };
+    return services.database.queryMedia(
+      albumID: album.id,
+      tags: tagIDs,
+      notTags: notTagIDs,
+      minRating: null,
+      page: page,
+    );
   }
 
   Future<void> copyFile(File file) async {
@@ -160,7 +154,8 @@ class AlbumModel extends ViewModel {
   bool get isBulkAdding => bulkAdding != null;
   Set<MediaFile> bulkMedia = {};
   Future<void> bulkAdd(Tag tag) async {
-    page = Pagination(limit: limit);
+    query.clear();
+    negatedQuery = {tag};
     bulkAdding = tag;
     bulkMedia.clear();
     media.clear();
