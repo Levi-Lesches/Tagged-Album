@@ -133,17 +133,34 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
               onRatingUpdate: model.updateMinRating,
               ratingWidget: ratingBar,
               initialRating: model.minRating.toDouble(),
-              itemSize: 36,
+              itemSize: 32,
+              itemPadding: const EdgeInsetsGeometry.all(2),
             ),
-            const SizedBox(width: 12),
-            SizedBox(
-              width: 250,
-              child: CheckboxListTile(
-                controlAffinity: ListTileControlAffinity.leading,
-                title: const Text("Include unrated"),
-                value: model.includeUnrated,
-                onChanged: model.updateUnrated,
-              ),
+            const SizedBox(width: 8),
+            const SizedBox(
+              height: 24,
+              child: VerticalDivider(color: Colors.white),
+            ),
+            const SizedBox(width: 8),
+            const Text("Include unrated?"),
+            Checkbox(
+              value: model.includeUnrated,
+              onChanged: model.updateUnrated,
+            ),
+            const SizedBox(width: 8),
+            const SizedBox(
+              height: 24,
+              child: VerticalDivider(color: Colors.white),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.remove_circle),
+              onPressed: () => model.updatePerRow(model.numPerRow - 1),
+            ),
+            Text("Count: ${model.numPerRow}"),
+            IconButton(
+              icon: const Icon(Icons.add_circle),
+              onPressed: () => model.updatePerRow(model.numPerRow + 1),
             ),
           ],
         ),
@@ -155,7 +172,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
         const SizedBox(height: 16),
         Expanded(
           child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 8, mainAxisSpacing: 8, crossAxisSpacing: 8),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: model.numPerRow, mainAxisSpacing: 8, crossAxisSpacing: 8),
             itemBuilder: (context, index) {
               final file = services.files.find(model.media[index]);
               final child = Stack(

@@ -31,6 +31,7 @@ class AlbumModel extends ViewModel {
   int minRating = 0;
   bool includeUnrated = true;
   bool useRandomOrder = false;
+  int numPerRow = 5;
 
   @override
   Future<void> init() async {
@@ -43,6 +44,11 @@ class AlbumModel extends ViewModel {
     useRandomOrder = true;
     await search();
     useRandomOrder = false;
+  }
+
+  void updatePerRow(int value) {
+    numPerRow = value == 0 ? 1 : value;
+    notifyListeners();
   }
 
   Future<void> toggleTag(Tag tag) async {
