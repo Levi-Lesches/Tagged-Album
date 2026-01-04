@@ -1,3 +1,6 @@
+// Using deprecated math
+// ignore_for_file: deprecated_member_use
+
 import "dart:async";
 import "dart:io";
 
@@ -20,6 +23,13 @@ class MediaViewModel extends ViewModel {
     required this.albumModel,
   }) {
     unawaited(update());
+  }
+
+  @override
+  void dispose() {
+    unawaited(videoController?.pause());
+    videoController?.dispose();
+    super.dispose();
   }
 
   int index;
@@ -47,7 +57,28 @@ class MediaViewModel extends ViewModel {
     notifyListeners();
   }
 
+  final zoomController = TransformationController();
+  void zoom(BoxConstraints constraints) {
+    final x = Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
+    final offset1 = zoomController.toScene(x);
+
+    final currentScale = zoomController.value.getMaxScaleOnAxis();
+    final newValue = currentScale >= 1.5 ? currentScale * 0.5 : currentScale * 2;
+    zoomController.value = Matrix4.identity();
+    zoomController.value.scale(newValue);
+
+    final offset2 = zoomController.toScene(x);
+    final dx = offset1.dx - offset2.dx;
+    final dy = offset1.dy - offset2.dy;
+    zoomController.value.translate(-dx, -dy);
+
+    notifyListeners();
+  }
+
   Future<void> update() async {
+    zoomController.value = Matrix4.identity();
+    await videoController?.pause();
+    videoController?.dispose();
     videoController = isVideo ? buildVideoController() : null;
     tags = await services.database.getTagsForMedia(media);
     gallery[index] = await services.database.getMedia(media.filename);

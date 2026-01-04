@@ -32,56 +32,74 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
         ],
       ),
       backgroundColor: Colors.black,
-      body: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              children: [
-                Center(
-                  child: model.isVideo
-                    ? Chewie(controller: model.videoController!)
-                    : InteractiveViewer(
-                      maxScale: 5,
-                      key: ValueKey(model.media),
-                      child: Image.file(services.files.find(model.media)),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Stack(
+                children: [
+                  Center(
+                    child: SizedBox(
+                      width: MediaQuery.sizeOf(context).width,
+                      height: MediaQuery.sizeOf(context).height,
+                      child: model.isVideo
+                        ? Chewie(controller: model.videoController!)
+                        : LayoutBuilder(
+                          builder: (context, constraints) => GestureDetector(
+                            onDoubleTap: () => model.zoom(constraints),
+                            child: InteractiveViewer(
+                              maxScale: 5,
+                              key: ValueKey(model.media),
+                              transformationController: model.zoomController,
+                              child: Image.file(services.files.find(model.media)),
+                            ),
+                          ),
+                        ),
                     ),
-                ),
-                if (!model.isLeft) Align(
-                  alignment: const Alignment(-0.95, 0),
-                  child: IconButton(
-                    color: Colors.white,
-                    iconSize: 48,
-                    icon: const Icon(Icons.arrow_circle_left),
-                    onPressed: model.prev,
                   ),
-                ),
-                if (!model.isRight) Align(
-                  alignment: const Alignment(0.95, 0),
-                  child: IconButton(
-                    color: Colors.white,
-                    iconSize: 48,
-                    icon: const Icon(Icons.arrow_circle_right),
-                    onPressed: model.next,
+                  if (!model.isLeft) Align(
+                    alignment: const Alignment(-0.95, 0.5),
+                    child: DecoratedBox(
+                      decoration: const ShapeDecoration(shape: CircleBorder(), color: Colors.black),
+                      child: IconButton(
+                        color: Colors.white,
+                        iconSize: 48,
+                        icon: const Icon(Icons.arrow_circle_left),
+                        onPressed: model.prev,
+                      ),
+                    ),
                   ),
-                ),
+                  if (!model.isRight) Align(
+                    alignment: const Alignment(0.95, 0.5),
+                    child: DecoratedBox(
+                      decoration: const ShapeDecoration(shape: CircleBorder(), color: Colors.black),
+                      child: IconButton(
+                        color: Colors.white,
+                        iconSize: 48,
+                        icon: const Icon(Icons.arrow_circle_right),
+                        onPressed: model.next,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              runSpacing: 8,
+              spacing: 8,
+              children: [
+                for (final tag in model.allTags)
+                  FilterChip(
+                    label: Text(tag.name),
+                    onSelected: (value) => model.toggleTag(tag, isSelected: value),
+                    selected: model.tags.contains(tag),
+                  ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            runSpacing: 8,
-            spacing: 8,
-            children: [
-              for (final tag in model.allTags)
-                FilterChip(
-                  label: Text(tag.name),
-                  onSelected: (value) => model.toggleTag(tag, isSelected: value),
-                  selected: model.tags.contains(tag),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     ),
   );

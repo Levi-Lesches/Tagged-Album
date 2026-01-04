@@ -88,7 +88,6 @@ class CreateTextField extends StatelessWidget {
       focusNode: editor.focusNode,
       controller: editor.controller,
       onSubmitted: editor.submit,
-      autofocus: true,
       style: style,
       maxLines: multiline ? null : 1,
       decoration: InputDecoration(

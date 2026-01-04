@@ -2,6 +2,7 @@ import "dart:io";
 
 import "package:album/data.dart";
 import "package:album/services.dart";
+import "package:file_picker/file_picker.dart";
 import "package:file_selector/file_selector.dart";
 import "package:mime/mime.dart";
 import "package:path_provider/path_provider.dart";
@@ -44,12 +45,16 @@ class FilesService extends Service {
     return File(result.path);
   }
 
-
   File get dbFile => File(dir / "db.sql");
 
   Future<File?> pickFile() async {
-    final xFile = await openFile(confirmButtonText: "Open");
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: "Import albums",
+      type: FileType.custom,
+      allowedExtensions: ["zip"],
+    );
+    final xFile = result?.files.firstOrNull;
     if (xFile == null) return null;
-    return File(xFile.path);
+    return File(xFile.path!);
   }
 }

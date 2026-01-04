@@ -8,7 +8,6 @@ import "package:flutter/material.dart";
 import "package:album/view_models.dart";
 import "package:album/widgets.dart";
 import "package:flutter_rating_bar/flutter_rating_bar.dart";
-import "package:video_player/video_player.dart";
 
 /// The home page.
 class AlbumPage extends ReactiveWidget<AlbumModel> {
@@ -18,19 +17,12 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
   @override
   AlbumModel createModel() => AlbumModel(album);
 
-  Widget getThumbnail(MediaFile media, File file) {
+  Widget getThumbnail(AlbumModel model, MediaFile media, File file) {
     if (!file.existsSync()) {
       return const Icon(Icons.error);
     } else if (services.files.isVideo(media)) {
-      final controller = VideoPlayerController.file(file);
-      final chewieController = ChewieController(
-        videoPlayerController: controller,
-        showControls: false,
-        autoInitialize: true,
-        autoPlay: true,
-        looping: true,
-      );
-      return Chewie(controller: chewieController, key: ValueKey(file));
+      final controller = model.getVideoController(media, file);
+      return Chewie(controller: controller, key: ValueKey(file));
     } else {
       return Image.file(file);
     }
@@ -43,6 +35,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
     ],
     builder: (context, controller, child) => GestureDetector(
       onSecondaryTap: () => controller.open(),
+      onLongPress: () => controller.open(),
       child: ChoiceChip(
         label: Text(tag.name),
         onSelected: (value) => model.toggleTag(tag),
@@ -87,145 +80,152 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
         ),
       ],
     ),
-    body: Column(
-      children: [
-        if (model.uploadProgress case final double value)
-          LinearProgressIndicator(value: value),
-        const SizedBox(height: 12),
-        if (model.isBulkAdding) Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
+    body: SafeArea(
+      child: Column(
+        children: [
+          if (model.uploadProgress case final double value)
+            LinearProgressIndicator(value: value),
+          const SizedBox(height: 12),
+          ExpansionTile(
+            title: const Text("Options"),
             children: [
-              Text(
-                "Adding '${model.bulkAdding?.name}' to ${model.bulkMedia.length} files",
-                style: context.textTheme.titleMedium,
-              ),
-              const Spacer(),
-              OutlinedButton(
-                onPressed: model.cancelBulkAdd,
-                child: const Text("Cancel"),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: model.finishBulkAdd,
-                child: const Text("Done"),
-              ),
-            ],
-          ),
-        ) else
-        Wrap(
-          runSpacing: 8,
-          spacing: 8,
-          children: [
-            for (final tag in model.allTags)
-              tagChip(model, tag),
-            IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: model.clearSearch,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            RatingBar(
-              onRatingUpdate: model.updateMinRating,
-              ratingWidget: ratingBar,
-              initialRating: model.minRating.toDouble(),
-              itemSize: 32,
-              itemPadding: const EdgeInsetsGeometry.all(2),
-            ),
-            const SizedBox(width: 8),
-            const SizedBox(
-              height: 24,
-              child: VerticalDivider(color: Colors.white),
-            ),
-            const SizedBox(width: 8),
-            const Text("Include unrated?"),
-            Checkbox(
-              value: model.includeUnrated,
-              onChanged: model.updateUnrated,
-            ),
-            const SizedBox(width: 8),
-            const SizedBox(
-              height: 24,
-              child: VerticalDivider(color: Colors.white),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              icon: const Icon(Icons.remove_circle),
-              onPressed: () => model.updatePerRow(model.numPerRow - 1),
-            ),
-            Text("Count: ${model.numPerRow}"),
-            IconButton(
-              icon: const Icon(Icons.add_circle),
-              onPressed: () => model.updatePerRow(model.numPerRow + 1),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: CreateTextField(editor: model.tagEditor, hint: "New tag"),
-        ),
-        const Divider(),
-        const SizedBox(height: 16),
-        Expanded(
-          child: GridView.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: model.numPerRow, mainAxisSpacing: 8, crossAxisSpacing: 8),
-            itemBuilder: (context, index) {
-              final file = services.files.find(model.media[index]);
-              final child = Stack(
-                alignment: Alignment.center,
-                children: [
-                  getThumbnail(model.media[index], file),
-                  Positioned(
-                    bottom: 10, right: 10,
-                    child: RatingBarIndicator(
-                      itemBuilder: (context, index) => const Icon(Icons.star, color: Colors.amber,),
-                      rating: (model.media[index].rating ?? 0).toDouble(),
-                      itemSize: 16,
+              if (model.isBulkAdding) Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  children: [
+                    Text(
+                      "Adding '${model.bulkAdding?.name}' to ${model.bulkMedia.length} files",
+                      style: context.textTheme.titleMedium,
                     ),
-                  ),
-                ],
-              );
-              return Material(
-                shape: model.bulkMedia.contains(model.media[index])
-                  ? BoxBorder.all(width: 5, color: Colors.blueGrey) : null,
-                elevation: 8,
-                child: MenuAnchor(
-                  builder: (context, controller, _) => InkWell(
-                    onTap: model.isBulkAdding
-                      ? () => model.toggleBulkMedia(model.media[index])
-                      : () => router.pushNamed(
-                        Routes.media,
-                        extra: MediaViewModel(
-                          albumModel: model,
-                          gallery: model.media,
-                          index: index,
-                        ),
-                      ),
-                    onSecondaryTap: controller.open,
-                    child: child,
-                  ),
-                  menuChildren: [
-                    ListTile(
-                      title: const Text("Delete"),
-                      onTap: () => model.deleteMedia(index),
+                    const Spacer(),
+                    OutlinedButton(
+                      onPressed: model.cancelBulkAdd,
+                      child: const Text("Cancel"),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: model.finishBulkAdd,
+                      child: const Text("Done"),
                     ),
                   ],
                 ),
-              );
-            },
-            itemCount: model.media.length,
+              )
+              else Wrap(
+                runSpacing: 8,
+                spacing: 8,
+                children: [
+                  for (final tag in model.allTags)
+                    tagChip(model, tag),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: model.clearSearch,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  RatingBar(
+                    onRatingUpdate: model.updateMinRating,
+                    ratingWidget: ratingBar,
+                    initialRating: model.minRating.toDouble(),
+                    itemSize: 32,
+                    itemPadding: const EdgeInsetsGeometry.all(2),
+                  ),
+                  const SizedBox(width: 8),
+                  const SizedBox(
+                    height: 24,
+                    child: VerticalDivider(color: Colors.white),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text("Include unrated?"),
+                  Checkbox(
+                    value: model.includeUnrated,
+                    onChanged: model.updateUnrated,
+                  ),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.remove_circle),
+                    onPressed: () => model.updatePerRow(model.numPerRow - 1),
+                  ),
+                  Text("Count: ${model.numPerRow}"),
+                  IconButton(
+                    icon: const Icon(Icons.add_circle),
+                    onPressed: () => model.updatePerRow(model.numPerRow + 1),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: CreateTextField(editor: model.tagEditor, hint: "New tag"),
+              ),
+            ],
           ),
-        ),
-        OutlinedButton(
-          onPressed: model.loadMore,
-          child: const Text("Load More"),
-        ),
-        const SizedBox(height: 8),
-      ],
+
+          const Divider(),
+          const SizedBox(height: 16),
+          Expanded(
+            child: GridView.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: model.numPerRow, mainAxisSpacing: 8, crossAxisSpacing: 8),
+              itemBuilder: (context, index) {
+                final file = services.files.find(model.media[index]);
+                final child = Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    getThumbnail(model, model.media[index], file),
+                    Positioned(
+                      bottom: 10, right: 10,
+                      child: RatingBarIndicator(
+                        itemBuilder: (context, index) => const Icon(Icons.star, color: Colors.amber,),
+                        rating: (model.media[index].rating ?? 0).toDouble(),
+                        itemSize: 16,
+                      ),
+                    ),
+                  ],
+                );
+                return Material(
+                  shape: model.bulkMedia.contains(model.media[index])
+                    ? BoxBorder.all(width: 5, color: Colors.blueGrey) : null,
+                  elevation: 8,
+                  child: MenuAnchor(
+                    builder: (context, controller, _) => InkWell(
+                      onTap: model.isBulkAdding
+                        ? () => model.toggleBulkMedia(model.media[index])
+                        : () => router.pushNamed(
+                          Routes.media,
+                          extra: MediaViewModel(
+                            albumModel: model,
+                            gallery: model.media,
+                            index: index,
+                          ),
+                        ),
+                      onSecondaryTap: controller.open,
+                      child: child,
+                    ),
+                    menuChildren: [
+                      ListTile(
+                        title: const Text("Delete"),
+                        onTap: () => model.deleteMedia(index),
+                      ),
+                    ],
+                  ),
+                );
+              },
+              itemCount: model.media.length,
+            ),
+          ),
+          OutlinedButton(
+            onPressed: model.loadMore,
+            child: const Text("Load More"),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
     ),
   );
 }

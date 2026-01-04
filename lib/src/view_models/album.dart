@@ -4,9 +4,11 @@ import "package:album/data.dart";
 import "package:album/models.dart";
 import "package:album/services.dart";
 import "package:album/widgets.dart";
+import "package:chewie/chewie.dart";
 
 import "package:drift_pagination/drift_pagination.dart";
 import "package:file_selector/file_selector.dart";
+import "package:video_player/video_player.dart";
 
 import "view_model.dart";
 
@@ -16,6 +18,7 @@ class AlbumModel extends ViewModel {
 
   final Album album;
   final TagsModel tagsModel;
+  final Map<MediaFile, ChewieController> videoControllers = {};
   late final tagEditor = TextEditor(tagsModel.createTag);
 
   AlbumModel(this.album) :
@@ -38,6 +41,21 @@ class AlbumModel extends ViewModel {
     await tagsModel.init();
     tagsModel.addListener(notifyListeners);
     await search();
+  }
+
+  ChewieController getVideoController(MediaFile media, File file) {
+    final result = videoControllers[media];
+    if (result != null) return result;
+    final controller = VideoPlayerController.file(file);
+    final chewieController = ChewieController(
+      videoPlayerController: controller,
+      showControls: false,
+      autoInitialize: true,
+      looping: true,
+      pauseOnBackgroundTap: true,
+    );
+    videoControllers[media] = chewieController;
+    return chewieController;
   }
 
   Future<void> shuffle() async {

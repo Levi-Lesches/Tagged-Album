@@ -1,6 +1,5 @@
 import "dart:async";
 
-import "package:flutter/foundation.dart";
 import "package:flutter/material.dart";
 
 import "package:album/models.dart";
@@ -13,7 +12,7 @@ void main() => runZonedGuarded(() async {
   await services.init();
   await models.init();
   await models.initFromOthers();
-  if (!kDebugMode) VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
+  VideoPlayerMediaKit.ensureInitialized(windows: true, android: true);
   runApp(const AlbumApp());
 },
 (error, stack) {
