@@ -44,6 +44,7 @@ extension MediaUtils on AlbumDatabase {
     required int minRating,
     required bool includeUnrated,
     required Pagination page,
+    bool random = false,
   }) async {
     final query = select(mediaFiles)
       ..where((item) => item.albumID.equals(albumID));
@@ -63,6 +64,9 @@ extension MediaUtils on AlbumDatabase {
         ..where((item) => item.tagID.equals(tagID))
         ..where((item) => item.filename.equalsExp(mediaFiles.filename));
       query.where((item) => notExistsQuery(hasTag));
+    }
+    if (random) {
+      query.orderBy([(_) => OrderingTerm.random()]);
     }
     return query.paginate(page).get();
   }

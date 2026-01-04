@@ -12,7 +12,7 @@ import "view_model.dart";
 
 /// The view model for the home page.
 class AlbumModel extends ViewModel {
-  static int limit = 100;
+  static int limit = 200;
 
   final Album album;
   final TagsModel tagsModel;
@@ -30,12 +30,19 @@ class AlbumModel extends ViewModel {
   Pagination page = Pagination(limit: limit);
   int minRating = 0;
   bool includeUnrated = true;
+  bool useRandomOrder = false;
 
   @override
   Future<void> init() async {
     await tagsModel.init();
     tagsModel.addListener(notifyListeners);
     await search();
+  }
+
+  Future<void> shuffle() async {
+    useRandomOrder = true;
+    await search();
+    useRandomOrder = false;
   }
 
   Future<void> toggleTag(Tag tag) async {
@@ -94,6 +101,7 @@ class AlbumModel extends ViewModel {
       notTags: notTagIDs,
       minRating: minRating,
       includeUnrated: includeUnrated,
+      random: useRandomOrder,
       page: page,
     );
   }

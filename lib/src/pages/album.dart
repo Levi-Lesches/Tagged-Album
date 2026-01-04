@@ -65,6 +65,11 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
       ),
       title: Text(model.album.name),
       actions: [
+       IconButton(
+          icon: const Icon(Icons.shuffle),
+          onPressed: model.shuffle,
+          tooltip: "Shuffle",
+        ),
         IconButton(
           icon: const Icon(Icons.label_off),
           onPressed: model.showUntagged,
@@ -201,6 +206,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
           onPressed: model.loadMore,
           child: const Text("Load More"),
         ),
+        const SizedBox(height: 8),
       ],
     ),
   );
