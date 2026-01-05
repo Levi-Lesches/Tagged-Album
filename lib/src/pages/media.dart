@@ -89,17 +89,22 @@ class MediaPage extends ReactiveWidget<MediaViewModel> {
             ExpansionTile(
              title: const Text("Tags"),
              children: [
-                Wrap(
-                  runSpacing: 8,
-                  spacing: 8,
-                  children: [
-                    for (final tag in model.allTags)
-                      FilterChip(
-                        label: Text(tag.name),
-                        onSelected: (value) => model.toggleTag(tag, isSelected: value),
-                        selected: model.tags.contains(tag),
-                      ),
-                  ],
+                SizedBox(
+                  height: 200,
+                  child: SingleChildScrollView(
+                    child: Wrap(
+                      runSpacing: 8,
+                      spacing: 8,
+                      children: [
+                        for (final tag in model.allTags)
+                          FilterChip(
+                            label: Text(tag.name),
+                            onSelected: (value) => model.toggleTag(tag, isSelected: value),
+                            selected: model.tags.contains(tag),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
              ],
             ),

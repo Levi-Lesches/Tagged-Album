@@ -15,14 +15,16 @@ class LockedPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const Spacer(),
           Text("Albums", style: context.textTheme.headlineLarge,),
-          const SizedBox(height: 32),
+          const SizedBox(height: 256),
           IconButton.filled(
             iconSize: 48,
             padding: const EdgeInsets.all(16),
             icon: const Icon(Icons.lock_open),
             onPressed: unlock,
           ),
+          const Spacer(),
         ],
       ),
     ),

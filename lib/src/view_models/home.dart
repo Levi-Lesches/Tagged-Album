@@ -5,9 +5,10 @@ import "package:album/models.dart";
 import "package:album/pages.dart";
 import "package:album/services.dart";
 import "package:album/widgets.dart";
+
 import "package:archive/archive.dart";
 import "package:archive/archive_io.dart";
-import "package:permission_handler/permission_handler.dart";
+import "package:flutter/foundation.dart";
 
 import "view_model.dart";
 
@@ -27,7 +28,7 @@ class HomeModel extends ViewModel {
   }
 
   Future<void> openAlbum(Album album) async =>
-    router.goNamed(Routes.album, extra: album);
+    router.pushNamed(Routes.album, extra: album);
 
   Future<void> deleteAlbum(Album album) async {
 
@@ -38,14 +39,14 @@ class HomeModel extends ViewModel {
 
   double? exportProgress;
 
-  Future<void> export() async {
-    final archive = Archive();
-    await Permission.accessMediaLocation.request();
-    await Permission.manageExternalStorage.request();
-    await Permission.storage.request();
-    final files = await services.files.dir.list().toList();
-    final outputFile = await services.files.pickSaveFile();
+  Future<void> exportAll() async {
+    await services.files.requestPermissions();
+    final outputFile = await services.files.pickSaveDir("export.zip");
     if (outputFile == null) return;
+
+    final archive = Archive();
+    final files = await services.files.dir.list().toList();
+    archive.addDartFile(services.files.dbFile);
     for (final (index, file) in files.indexed) {
       if (file is! File) continue;
       exportProgress = index / files.length;
@@ -53,7 +54,7 @@ class HomeModel extends ViewModel {
       archive.addDartFile(file);
       await Future<void>.delayed(Duration.zero);
     }
-    archive.addDartFile(services.files.dbFile);
+
     final encoder = ZipEncoder();
     final output = OutputFileStream(outputFile.path);
     encoder.encodeStream(archive, output, autoClose: true);
@@ -62,8 +63,16 @@ class HomeModel extends ViewModel {
     notifyListeners();
   }
 
-  Future<void> import() async {
-    final file = await services.files.pickFile();
+  Future<void> exportDb() async {
+    await services.files.requestPermissions();
+    final outputFile = await services.files.pickSaveDir("export.sql");
+    if (outputFile == null) return;
+    await fakeProgress(() => services.files.dbFile.copy(outputFile.path));
+  }
+
+  Future<void> importAll() async {
+    await services.files.requestPermissions();
+    final file = await services.files.pickFile("zip");
     if (file == null) return;
     final stream = InputFileStream(file.path);
     final decoder = ZipDecoder();
@@ -81,6 +90,28 @@ class HomeModel extends ViewModel {
     }
     exportProgress = null;
     notifyListeners();
+    await models.albums.init();
+  }
+
+  Future<void> fakeProgress(AsyncCallback func) async {
+    exportProgress = 0.5;
+    notifyListeners();
+    await func();
+    for (final _ in range(5)) {
+      exportProgress = exportProgress! + 0.1;
+      notifyListeners();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    exportProgress = null;
+    notifyListeners();
+  }
+
+  Future<void> importDb() async {
+    await services.files.requestPermissions();
+    final file = await services.files.pickFile("sql");
+    if (file == null) return;
+    await fakeProgress(() => file.copy(services.files.dbFile.path));
+    await models.albums.init();
   }
 }
 

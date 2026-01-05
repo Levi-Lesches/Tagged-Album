@@ -1,3 +1,4 @@
+import "package:album/pages.dart";
 import "package:flutter/material.dart";
 
 import "package:album/view_models.dart";
@@ -12,14 +13,19 @@ class HomePage extends ReactiveWidget<HomeModel> {
     appBar: AppBar(
       title: const Text("Albums"),
       actions: [
+       IconButton(
+          icon: const Icon(Icons.lock),
+          onPressed: () => router.go(Routes.locked),
+          tooltip: "Lock",
+        ),
         IconButton(
           icon: const Icon(Icons.important_devices),
-          onPressed: model.import,
+          onPressed: () => import(context, model),
           tooltip: "Export",
         ),
         IconButton(
           icon: const Icon(Icons.save),
-          onPressed: model.export,
+          onPressed: () => export(context, model),
           tooltip: "Export",
         ),
       ],
@@ -37,7 +43,7 @@ class HomePage extends ReactiveWidget<HomeModel> {
             ),
             menuChildren: [
               MenuItemButton(
-                onPressed: () => model.deleteAlbum(album),
+                onPressed: () => context.delete(album.name, () => model.deleteAlbum(album)),
                 child: const Text("Delete"),
               ),
             ],
@@ -55,4 +61,26 @@ class HomePage extends ReactiveWidget<HomeModel> {
       ],
     ),
   );
+
+  Future<void> export(BuildContext context, HomeModel model) async {
+    const dbOnly = "Just the database";
+    const allFiles = "Everything";
+    final result = await context.confirm("What to Export", [dbOnly, allFiles]);
+    switch (result) {
+      case null: return;
+      case dbOnly: await model.exportDb();
+      case allFiles: await model.exportAll();
+    }
+  }
+
+  Future<void> import(BuildContext context, HomeModel model) async {
+    const dbOnly = "Just the database";
+    const allFiles = "Everything";
+    final result = await context.confirm("What to Import", [dbOnly, allFiles]);
+    switch (result) {
+      case null: return;
+      case dbOnly: await model.importDb();
+      case allFiles: await model.importAll();
+    }
+  }
 }

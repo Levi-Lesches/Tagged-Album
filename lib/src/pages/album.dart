@@ -1,8 +1,5 @@
-import "dart:io";
-
 import "package:album/pages.dart";
 import "package:album/services.dart";
-import "package:chewie/chewie.dart";
 import "package:flutter/material.dart";
 
 import "package:album/view_models.dart";
@@ -17,21 +14,50 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
   @override
   AlbumModel createModel() => AlbumModel(album);
 
-  Widget getThumbnail(AlbumModel model, MediaFile media, File file) {
+  Widget getThumbnail(AlbumModel model, MediaFile media) {
+    final file = services.files.find(media);
     if (!file.existsSync()) {
       return const Icon(Icons.error);
-    } else if (services.files.isVideo(media)) {
-      final controller = model.getVideoController(media, file);
-      return Chewie(controller: controller, key: ValueKey(file));
+    } else if (services.files.isVideo(file)) {
+      return FutureBuilder(
+        future: services.files.getThumbnailFor(file),
+        builder: (context, snapshot) {
+          const loading = Center(child: CircularProgressIndicator());
+          if (snapshot.hasData) {
+            final data = snapshot.data;
+            if (data == null) return loading;
+            return LayoutBuilder(
+              key: ValueKey(media),
+              builder: (context, constraints) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.memory(data),
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(shape: CircleBorder(), color: Colors.black),
+                    child: Icon(Icons.play_circle, size: constraints.maxHeight * 0.33),
+                  ),
+                ],
+              ),
+            );
+          } else if (snapshot.hasError) {
+            return const Center(child: Icon(Icons.error));
+          } else {
+            return loading;
+          }
+        },
+      );
     } else {
       return Image.file(file);
     }
   }
 
-  Widget tagChip(AlbumModel model, Tag tag) => MenuAnchor(
+  Widget tagChip(BuildContext context, AlbumModel model, Tag tag) => MenuAnchor(
     menuChildren: [
       MenuItemButton(child: const Text("Bulk Add"), onPressed: () => model.bulkAdd(tag)),
-      MenuItemButton(child: const Text("Delete"), onPressed: () => model.tagsModel.deleteTag(tag)),
+      MenuItemButton(
+        child: const Text("Delete"),
+        onPressed: () => context.delete(tag.name, () => model.tagsModel.deleteTag(tag)),
+      ),
     ],
     builder: (context, controller, child) => GestureDetector(
       onSecondaryTap: () => controller.open(),
@@ -52,10 +78,6 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
   @override
   Widget build(BuildContext context, AlbumModel model) => Scaffold(
     appBar: AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.home),
-        onPressed: () => router.go(Routes.home),
-      ),
       title: Text(model.album.name),
       actions: [
        IconButton(
@@ -115,7 +137,7 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                 spacing: 8,
                 children: [
                   for (final tag in model.tagsModel.sorted)
-                    tagChip(model, tag),
+                    tagChip(context, model, tag),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: model.clearSearch,
@@ -170,25 +192,9 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
           const SizedBox(height: 16),
           Expanded(
             child: GridView.builder(
-              cacheExtent: 100,
+              cacheExtent: 1000,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: model.numPerRow, mainAxisSpacing: 8, crossAxisSpacing: 8),
-              itemBuilder: (context, index) {
-                final file = services.files.find(model.media[index]);
-                final child = Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    getThumbnail(model, model.media[index], file),
-                    Positioned(
-                      bottom: 10, right: 10,
-                      child: RatingBarIndicator(
-                        itemBuilder: (context, index) => const Icon(Icons.star, color: Colors.amber,),
-                        rating: (model.media[index].rating ?? 0).toDouble(),
-                        itemSize: 16,
-                      ),
-                    ),
-                  ],
-                );
-                return Material(
+              itemBuilder: (context, index) => Material(
                   shape: model.bulkMedia.contains(model.media[index])
                     ? BoxBorder.all(width: 5, color: Colors.blueGrey) : null,
                   elevation: 8,
@@ -205,17 +211,30 @@ class AlbumPage extends ReactiveWidget<AlbumModel> {
                           ),
                         ),
                       onSecondaryTap: controller.open,
-                      child: child,
+                      onLongPress: controller.open,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          getThumbnail(model, model.media[index]),
+                          Positioned(
+                            bottom: 10, right: 10,
+                            child: RatingBarIndicator(
+                              itemBuilder: (context, index) => const Icon(Icons.star, color: Colors.amber,),
+                              rating: (model.media[index].rating ?? 0).toDouble(),
+                              itemSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     menuChildren: [
                       ListTile(
                         title: const Text("Delete"),
-                        onTap: () => model.deleteMedia(index),
+                        onTap: () => context.delete("this media", () => model.deleteMedia(index)),
                       ),
                     ],
                   ),
-                );
-              },
+                ),
               itemCount: model.media.length,
             ),
           ),

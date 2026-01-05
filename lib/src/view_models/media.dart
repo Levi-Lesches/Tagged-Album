@@ -37,7 +37,7 @@ class MediaViewModel extends ViewModel {
   bool get isLeft => index == 0;
   bool get isRight => index == gallery.length - 1;
   MediaFile get media => gallery[index];
-  bool get isVideo => services.files.isVideo(media);
+  bool get isVideo => services.files.isVideo(services.files.find(media));
   File get file => services.files.find(media);
 
   List<Tag> get allTags => albumModel.tagsModel.sorted;
@@ -85,9 +85,6 @@ class MediaViewModel extends ViewModel {
       videoController!.dispose();
     }
     videoController = isVideo ? buildVideoController() : null;
-    // if (videoController != null) {
-      // albumModel.registerVideo(videoController!);
-    // }
     tags = await services.database.getTagsForMedia(media);
     gallery[index] = await services.database.getMedia(media.filename);
     notifyListeners();
@@ -112,7 +109,6 @@ class MediaViewModel extends ViewModel {
 
   ChewieController buildVideoController() => ChewieController(
     videoPlayerController: VideoPlayerController.file(file),
-    // autoPlay: true,
     looping: true,
     bufferingBuilder: (context) => const CircularProgressIndicator(),
     zoomAndPan: true,
